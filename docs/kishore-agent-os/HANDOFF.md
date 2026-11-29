@@ -7,6 +7,10 @@ treat it as unverified.
 Repo: https://github.com/unplugged-kk/aios (public). Branch for collaboration:
 `collab/chatgpt`. Channel protocol: [`chatgpt/README.md`](chatgpt/README.md).
 
+**Snapshot authority:** [`../STATUS.md`](../STATUS.md) wins for where we are (branch, HEAD, test counts).
+This file is the narrative brief for collaborators; it is not the snapshot. The documentation map is
+[`../README.md`](../README.md).
+
 ## 1. What this project is
 
 A personal AI agent operating system: one control plane over the agent runtimes, skills, MCP servers,

@@ -3,6 +3,10 @@
 One human, one control plane, many runtimes, durable state. This directory holds the Phase 0 audit,
 the Phase 1 contracts, and the plan. No control-plane code exists yet.
 
+Bundle map and snapshot: [`../README.md`](../README.md), [`../STATUS.md`](../STATUS.md).
+Phase implementation detail: [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md),
+[`END_TO_END_VALIDATION.md`](END_TO_END_VALIDATION.md).
+
 ## Read in this order
 
 | If you want to | Read |

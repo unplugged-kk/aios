@@ -5,12 +5,15 @@ memory stores and applications already installed on this machine.
 
 Status: **Phase 0 (audit) and Phase 1 (contracts) complete. No control-plane code yet.**
 
-Start here: [`docs/kishore-agent-os/README.md`](docs/kishore-agent-os/README.md).
+Start here: [`docs/README.md`](docs/README.md) is the map, [`docs/STATUS.md`](docs/STATUS.md) is the
+verified snapshot, and [`AGENTS.md`](AGENTS.md) is the read order for a new session. The product bundle
+(plan, contracts, audit) is [`docs/kishore-agent-os/README.md`](docs/kishore-agent-os/README.md).
 
 ## What is in this repo
 
 | Path | What it holds | State |
 |---|---|---|
+| `docs/` (bundle) | PROJECT, FLOW, STATUS, ACTIVE_WORK, HANDOVER, CONSTRAINTS, ENVIRONMENT, CHECKLIST, CHANGELOG, BUGS | current, updated every session |
 | `docs/kishore-agent-os/audit/` | Forensic audit of the existing ecosystem: 9 inventory slices, security audit, integration and architecture gaps, external video-skill assessment | done, evidence-cited |
 | `docs/kishore-agent-os/architecture/` | Runtime adapter contract, agent record, state machine, event model, approval model, SQL schema, API slice, decision log | proposal |
 | `docs/kishore-agent-os/MASTER-PLAN.md` | Phases, exit criteria, definition of done for the first slice | current plan |

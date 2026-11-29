@@ -1,0 +1,60 @@
+# STATUS - verified snapshot
+
+Last verified: 2026-11-29, by the coding agent, in this session. If another doc disagrees about where
+we are, this file wins.
+
+## Repository
+
+| | |
+|---|---|
+| Branch | `main` |
+| HEAD | `83c9c29f63c96e031823213150d6f1c9264eb414` |
+| Upstream | `origin/main`, 0 ahead / 0 behind at verification |
+| Working tree | clean |
+| Collaboration branch | `collab/chatgpt` at the same SHA |
+| Public | yes (`unplugged-kk/aios`) |
+| Deployed | no. Nothing is hosted, no service runs, no database exists |
+
+## Product state
+
+| Phase | State | Proof |
+|---|---|---|
+| 0 audit | done | `kishore-agent-os/audit/` - 12 documents, evidence-cited |
+| 1 contracts | proposal, reviewed once | `kishore-agent-os/architecture/contracts.md`, `decision-log.md` |
+| 2 control plane core | not started, gated on D-009 (T3 spike) | `kishore-agent-os/MASTER-PLAN.md` |
+| 3-7 | not started | same |
+
+Code in this repo: documentation and analysis only. No Go service, no Next.js app, no SQL, no tests of
+its own. `docs/kishore-agent-os/IMPLEMENTATION_STATUS.md` is the detail.
+
+## Test counts actually run in this session
+
+| Suite | Command | Result |
+|---|---|---|
+| `dotfiles` video-knowledge | `cd skills/video-knowledge/tests && python3 -m unittest discover -s . -p 'test_*.py'` | **Ran 36 tests, OK** (0.480 s) |
+| `dotfiles` repo gates | `make check` in `../unplugged-kk/dotfiles` | **exit 0**; node runner reported `tests 52`, `skipped 0`, `todo 0`; selftest all passed |
+| this repo | none exists | not checked - no test suite to run yet |
+
+Local passes only. No CI run was observed for either repo in this session.
+
+## Evidence artefacts on disk, not in git
+
+`knowledge-library/ai-agent-os-video/`: `source/source.mp4` (246 MB), `frames/` (3,100 frames, 342 MB),
+`frame-contact-sheets/` (124 sheets), `ocr/` (3,100 JSON files). Git-ignored on purpose; regenerate with
+the commands in `../README.md`.
+
+## Uncommitted elsewhere
+
+`../unplugged-kk/dotfiles`: 4 modified/added files from this work (2 FPS sampler, CLI, new test,
+`researcher.yml`) plus a pre-existing user edit to `home/.pi/agent/settings.json`. Not committed. See
+`ACTIVE_WORK.md` row VK-01.
+
+## Known unknowns
+
+- Whether T3 Code `workflow` works with `workflowsEnabled: true` on this machine: not checked.
+  Command: `t3 workflow start --help` then a throwaway workflow.
+- Whether the 5 MCP servers in `dotfiles/mcp/servers.json` start: not checked. They were never
+  launched during the audit.
+- Whether `claude --print`, `codex exec`, `opencode run`, `cursor agent -p` enforce a workdir or tool
+  allowlist from the command line: not checked.
+- `openai` and `xai` OAuth: expired at last check (`~/.pi/agent/auth.json`), not re-authenticated.

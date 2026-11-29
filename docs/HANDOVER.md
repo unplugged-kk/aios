@@ -1,0 +1,54 @@
+# HANDOVER
+
+Newest session first. Each section: branch, commit, commands and results, files touched, what not to
+redo, what to read next.
+
+---
+
+## 2026-11-29 - documentation bundle, collaboration channel, video analysis verification
+
+**Branch / commit:** `main` at `83c9c29f63c96e031823213150d6f1c9264eb414` (pushed to `origin/main`);
+`collab/chatgpt` at the same SHA (pushed). Working tree clean at time of writing.
+
+**What this session did**
+
+1. Phase 0 audit (12 evidence-cited documents) and Phase 1 contracts (`architecture/contracts.md`,
+   `decision-log.md` D-001..D-009, `MASTER-PLAN.md`).
+2. Analysed the reference video at 2 FPS end to end; built `knowledge-library/ai-agent-os-video/`
+   (frames, OCR, slides, recovered prompt, inventories, ledger, quality report).
+3. Two independent corrections of that analysis after review (see `BUGS.md` BUG-001, BUG-002).
+4. Created the collaboration channel and this documentation bundle.
+
+**Commands and results (verified this session)**
+
+| Command | Result |
+|---|---|
+| `git status --short` in `aios` | clean; `main` 0 ahead / 0 behind `origin/main` |
+| `cd dotfiles/skills/video-knowledge/tests && python3 -m unittest discover -s . -p 'test_*.py'` | `Ran 36 tests`, `OK` (0.480 s) |
+| `make check` in `../unplugged-kk/dotfiles` | exit 0; node runner `tests 52`, `skipped 0`, `todo 0` |
+| `ffprobe` on the source video | 1550.234 s, 60 fps CFR, 1920x1080, 93,009 source frames |
+| `python3 tools/build-ledger.py` | 87 ledger claims; quality report 11 requirements, 8 known gaps |
+| `curl -o /dev/null -w "%{http_code}"` on 7 raw URLs of `collab/chatgpt` | all 200 |
+
+**Files touched (high level)**
+
+- `docs/*` bundle (this session), `docs/kishore-agent-os/**` (audit, architecture, chatgpt channel),
+  `knowledge-library/ai-agent-os-video/**` (13 deliverables plus `tools/` and `inspection/`).
+- `../unplugged-kk/dotfiles`: `skills/video-knowledge/scripts/{visual_sampler,video_knowledge_cli}.py`,
+  `skills/video-knowledge/tests/test_visual_sampler.py`,
+  `home/.pi/agent/subagent-manager/agents/researcher.yml`. **Uncommitted** (row VK-01).
+
+**Do not redo**
+
+- Do not re-run the video extraction or the vision passes; the artefacts exist and are reproducible
+  with the documented commands in `../README.md`. Re-running costs hours and money.
+- Do not re-litigate D-001..D-008; the rejected alternatives are recorded with reasons.
+- Do not "fix" the legacy sampler's budget behaviour: it is deliberately unchanged for backwards
+  compatibility (36 tests pin it).
+- Do not install the upstream video skill (D-007); only its scene-detection idea is worth porting.
+
+**Read next**
+
+`docs/STATUS.md` for the snapshot, `docs/ACTIVE_WORK.md` row W-01 for the blocking decision, then
+`docs/kishore-agent-os/architecture/decision-log.md` D-009. For the chat channel:
+`docs/kishore-agent-os/chatgpt/CHATGPT-SYSTEM.md` (round protocol) and `WORK.md` (charter).

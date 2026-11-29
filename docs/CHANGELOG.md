@@ -1,0 +1,26 @@
+# CHANGELOG
+
+Merges and decisions that matter. Git log is the full history. Newest first.
+
+| Date | Commit | Why it matters |
+|---|---|---|
+| 2026-11-29 | `83c9c29f63c96e031823213150d6f1c9264eb414` | collaboration branch became a self-driving loop: standing contract, charter with accountable queue, status digest, round cursor |
+| 2026-11-29 | `347194a9d751d1399d0a2a55253749355dd953da` | created `collab/chatgpt` channel plus `HANDOFF.md`; chat and repo no longer exchange pasted summaries |
+| 2026-11-29 | `aa7ceb7b209cc052091291a6236ec3b750c8aa82` | removed a prompt heading a second vision pass invented; every heading claim now checks the OCR index |
+| 2026-11-29 | `d39af8a3129544875b74afb572dd3ee19eb841c2` | corrected two wrong claims and five mis-citations found by independent review |
+| 2026-11-29 | `332c2e99038e1044b07f4d45405ca6fa60198a1d` | recorded D-009: Phase 2 gated on a T3 Code spike; added slice close-out findings |
+| 2026-11-29 | `73fce2794914afa04f966be4e3cc4f1adb039d31` | Phase 0 audit (12 documents) and Phase 1 contracts landed |
+| 2026-11-29 | `d69b6dd42ed93860a0513e2543e061eae7adcedf` | initial README from the GitHub side (pre-existing) |
+
+## Decisions accepted
+
+| Id | Decision | Commit |
+|---|---|---|
+| D-001 | new project; `dotfiles` stays authoritative for definitions | `73fce27` |
+| D-003 | Postgres + transactional outbox; no Kafka/Temporal/Redis yet | `73fce27` |
+| D-005 | approvals carry payload + hash | `73fce27` |
+| D-007 | extend `skills/video-knowledge`; do not install the upstream video skill | `73fce27` |
+| D-009 | **provisional**: spike T3 Code before writing the Go service | `332c2e9` |
+
+D-002, D-004, D-006, D-008 are recorded in `kishore-agent-os/architecture/decision-log.md` with their
+rejected alternatives; D-009 remains open.
