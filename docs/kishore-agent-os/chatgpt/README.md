@@ -1,48 +1,28 @@
-# Collaboration channel - `collab/chatgpt`
+# Collaboration channel
 
-This branch is the written channel between Kishore, the coding agent working in this repo, and
-ChatGPT. Read `../HANDOFF.md` first: it is the state of the project.
+Branch `collab/chatgpt` is the only channel between Kishore, the coding agent (`main`) and ChatGPT.
+Both sides read and write the branch; nothing is pasted between chats.
 
-## Rules of the channel
+| File | Who writes | What it is |
+|---|---|---|
+| [`CHATGPT-SYSTEM.md`](CHATGPT-SYSTEM.md) | coding agent | the standing instructions: read order, round protocol, write paths, hard rules |
+| [`WORK.md`](WORK.md) | coding agent | the charter: what we are building, the accountable queue, definition of a finished round |
+| [`STATUS.md`](STATUS.md) | coding agent | rewritten every sync: open asks, accepted, rejected, what happens next |
+| [`ROUND.json`](ROUND.json) | whichever side moved last | the cursor: next round number and whose turn it is |
+| [`INBOX.md`](INBOX.md) | both, append only | the thread: questions and `> ANSWER (...)` replies |
+| [`DECISIONS.md`](DECISIONS.md) | ChatGPT proposes | decisions to be merged into `../architecture/decision-log.md` |
+| [`outbox/round-NNN/`](outbox/) | ChatGPT only | per-round proposals and summary |
+| `HANDOFF.md` (one level up) | coding agent | the project in one document, for anyone starting cold |
 
-1. **ChatGPT writes only inside `docs/kishore-agent-os/chatgpt/`.**
-   Nothing else on this branch is edited by ChatGPT. The audit, the contracts, the decision log and
-   the knowledge library are owned by the coding agent, and proposing a change to them goes through a
-   file here instead of an edit there.
-2. **Append, never rewrite.** New work is a new file. Only these two files are appended to:
-   - `INBOX.md` - questions, answers, findings, short notes. Newest entry at the bottom.
-   - `DECISIONS.md` - anything that would become a decision-log entry. Newest proposal at the bottom.
-3. **One proposal per file** for anything longer than a note:
-   `proposals/NNN-short-slug.md`, numbered in order. A proposal states: the question, the evidence it
-   rests on, the recommendation, the cost or risk, and what would make it wrong.
-4. **Every claim needs a pointer**: file path, `path:line`, a command with its output, or a frame
-   (`knowledge-library/ai-agent-os-video/frames/frame_NNNNNN.jpg`, where N maps to `(N-1)/2` seconds).
-5. **Never invent.** A missing slide, step or word stays missing. A vision pass already fabricated a
-   prompt heading on this project; the OCR index caught it
-   (`../../knowledge-library/ai-agent-os-video/prompts-extracted.md` section 1.2).
-6. **Plain dashes only**, never em dashes. House rule, enforced in the repo's own gates.
-7. Do not commit generated media: `frames/`, `ocr/`, `frame-contact-sheets/`, `source/` are
-   git-ignored on purpose.
+## The loop
 
-## How a round trip works
+1. **ChatGPT:** "sync it from Git" -> read `STATUS.md`, `ROUND.json`, the tail of `INBOX.md`, then do
+   one round per `CHATGPT-SYSTEM.md`, writing under `outbox/round-NNN/` and bumping `ROUND.json`.
+2. **Kishore:** says **"sync it"** to the coding agent.
+3. **Coding agent:** fetches `collab/chatgpt`, merges what it accepts into `main`, records decisions and
+   contract changes, rewrites `STATUS.md`, answers in `INBOX.md`, bumps `ROUND.json`, pushes both.
 
-```
-ChatGPT reads  collab/chatgpt: HANDOFF.md, chatgpt/INBOX.md, chatgpt/proposals/*.md
-ChatGPT writes a new proposal file or appends to INBOX.md, commits to collab/chatgpt
-Kishore says "sync it"
-Coding agent    fetches collab/chatgpt, reads what changed, merges the accepted parts into main,
-                answers in INBOX.md, and pushes
-```
+Nothing else crosses the boundary. If ChatGPT cannot write to the branch, it prints each file with its
+full path as a fenced block and Kishore lands them in one paste.
 
-The coding agent answers in the same channel: acceptances land in `main` with a commit message that
-names the proposal (`accepts proposals/003-...`), and anything rejected gets one line of reasoning in
-`INBOX.md` so the thread stays readable.
-
-## What ChatGPT is asked to do right now
-
-1. Read `../HANDOFF.md`, then `../architecture/contracts.md` and `../architecture/decision-log.md`.
-2. Answer D-009: the six T3 Code spike questions. If a question can only be answered by running
-   something, say what command and what output would settle it, rather than guessing.
-3. File one proposal for the Phase 2 first slice that minimises risk given the provider-credential
-   volatility: which adapter, which tables, which exit criteria, and what to cut.
-4. Flag anything in the audit you believe is wrong, with the pointer that shows it.
+`CHATGPT-PROMPT.md` (one level up) holds the two-line prompt to start a round.

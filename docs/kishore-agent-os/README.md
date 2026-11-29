@@ -8,7 +8,7 @@ the Phase 1 contracts, and the plan. No control-plane code exists yet.
 | If you want to | Read |
 |---|---|
 | pick this up cold, in one document | [`HANDOFF.md`](HANDOFF.md) |
-| collaborate with ChatGPT | [`CHATGPT-PROMPT.md`](CHATGPT-PROMPT.md) (the prompt to paste) and [`chatgpt/README.md`](chatgpt/README.md) (the channel protocol on branch `collab/chatgpt`) |
+| collaborate with ChatGPT | [`CHATGPT-PROMPT.md`](CHATGPT-PROMPT.md) (two lines to paste), then [`chatgpt/CHATGPT-SYSTEM.md`](chatgpt/CHATGPT-SYSTEM.md) (round protocol) and [`chatgpt/WORK.md`](chatgpt/WORK.md) (charter and accountable queue) |
 | know what already exists and what is broken | [`audit/integration-gaps.md`](audit/integration-gaps.md), [`audit/architecture-gaps.md`](audit/architecture-gaps.md) |
 | see the evidence behind a claim about this machine | the slice document: [`audit/repository-inventory.md`](audit/repository-inventory.md), [`audit/agent-inventory.md`](audit/agent-inventory.md), [`audit/runtime-inventory.md`](audit/runtime-inventory.md), [`audit/skill-inventory.md`](audit/skill-inventory.md), [`audit/mcp-inventory.md`](audit/mcp-inventory.md), [`audit/application-inventory.md`](audit/application-inventory.md), [`audit/memory-inventory.md`](audit/memory-inventory.md), [`audit/automation-inventory.md`](audit/automation-inventory.md) |
 | understand the security posture before building on it | [`audit/security-audit.md`](audit/security-audit.md) |
@@ -32,10 +32,17 @@ the Phase 1 contracts, and the plan. No control-plane code exists yet.
 
 ## Collaboration channel
 
-Branch `collab/chatgpt` is the written channel with ChatGPT. It reads `HANDOFF.md` and writes only
-inside `chatgpt/` (`INBOX.md`, `DECISIONS.md`, `proposals/NNN-*.md`). Saying "sync it" makes the coding
-agent fetch that branch, merge what it accepts into `main`, answer in `INBOX.md` and push.
-Protocol: [`chatgpt/README.md`](chatgpt/README.md).
+Branch `collab/chatgpt` is the written channel with ChatGPT; no summaries are pasted between chats.
+A round is one ChatGPT pass plus one coding-agent sync, coordinated by `chatgpt/ROUND.json`:
+
+1. ChatGPT: "sync it from Git" -> reads `chatgpt/STATUS.md` and `chatgpt/ROUND.json`, does one round
+   per `chatgpt/CHATGPT-SYSTEM.md`, writes to `chatgpt/outbox/round-NNN/`, bumps the cursor.
+2. Kishore: says **"sync it"**.
+3. Coding agent: fetches the branch, merges accepted work into `main`, records decisions and contract
+   changes, rewrites `STATUS.md`, answers in `INBOX.md`, bumps the cursor, pushes.
+
+Charter and accountable queue: [`chatgpt/WORK.md`](chatgpt/WORK.md). Channel index:
+[`chatgpt/README.md`](chatgpt/README.md).
 
 ## Ground rules
 

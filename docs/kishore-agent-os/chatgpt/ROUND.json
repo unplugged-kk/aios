@@ -1,0 +1,8 @@
+{
+  "next_round": 1,
+  "next_actor": "chatgpt",
+  "last_chatgpt_round": 0,
+  "last_coding_agent_sync": 0,
+  "updated_at": "2026-11-29T00:00:00Z",
+  "note": "round 0: channel, charter and status seeded by the coding agent. ChatGPT has the turn."
+}
