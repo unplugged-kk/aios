@@ -59,7 +59,7 @@ def main() -> None:
             "sampling": "2 FPS fixed rate (0.5 s interval) via ffmpeg fps filter, timestamps from ffmpeg showinfo PTS, each frame mapped to nearest source-frame PTS",
             "ocr": "macOS Vision VNRecognizeTextRequest over all extracted frames",
             "inspection": "vision model (headless pi, provider deepseek, model deepseek/deepseek-flash) over keyframes",
-            "slides": "one vision pass per located deck slide, verbatim transcription",
+            "slides": "two independent vision passes per located deck slide (deepseek/deepseek-flash, then anthropic/claude-sonnet-5-5); both kept, sonnet promoted",
             "prompt": "per-frame vision transcription of the scrolled prompt, ordered by the prompt's own STEP headings",
             "transcript": "YouTube auto captions (en-orig), supporting evidence only",
         },
@@ -160,6 +160,30 @@ def main() -> None:
             "source_type": "visual" if ocr_lines else "visual+model",
         })
 
+    # Rows added from the independent second-reviewer pass (inspection/claim-verification.md), where the
+    # first vision pass dropped or mislabelled text that the reviewer read directly from the frame.
+    reviewer_verified = [
+        ("Higgsfield", "frames/frame_000506.jpg", "04:12.5", "Higgsfield - Not connected - AI photos and video.", True),
+        ("Nano Banana", "frames/frame_000506.jpg", "04:12.5", "Nano Banana - The Gemini image model. Makes and edits pictures. Uses your Gemini key.", True),
+        ("Spaceship", "frames/frame_000506.jpg", "04:12.5", "Spaceship - Domains for your sending inboxes.", True),
+        ("ScaledMail", "frames/frame_000506.jpg", "04:12.5", "ScaledMail - Inboxes for your outreach.", True),
+        ("Clay", "frames/frame_000506.jpg", "04:12.5", "Clay - Finds and enriches leads.", True),
+        ("Board view", "frames/frame_000833.jpg", "06:56", "columns Waiting on you / Pending / Running / Done, counters 0/0/0/18 Done/0 Failed", True),
+        ("Per-session spend cap", "frames/frame_000541.jpg", "04:30", "$0.00 counted this session of $10; a step that would go over the cap does not start", True),
+        ("Router fit scores", "frames/frame_000398.jpg", "03:18.5", "Grok Bot 35, Claude 100, Gemini 50, Codex 0 - Routed to Claude", True),
+    ]
+    if any(c["value"] == "AI Ark" for c in ledger["claims"]):
+        for name, frame, ts, note, confidence in reviewer_verified:
+            ledger["claims"].append({
+                "id": "verified-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"),
+                "type": "application-or-ui", "value": name, "note": note,
+                "timestamp": ts, "frame": frame, "screen_type": "app-ui",
+                "speech_confirmed": name.lower() in transcript,
+                "confidence": "high" if confidence else "medium",
+                "evidence": "inspection/claim-verification.md",
+                "source_type": "visual+second-reviewer",
+            })
+
     for section in prompt["sections"]:
         ledger["claims"].append({
             "id": "prompt-" + re.sub(r"[^a-z0-9]+", "-", section["heading"].lower()).strip("-"),
@@ -201,6 +225,10 @@ def main() -> None:
                 "met": True,
                 "evidence": f"{ledger['coverage']['contact_sheets']} sheets, 25 frames each, plus sheet-manifest.json",
             },
+            "cross_model_slide_check": {
+                "met": True,
+                "evidence": "29 slides transcribed twice; 1/29 heading and 7/29 card-list disagreements, all resolved in favour of the second pass which read more text (see prompts-extracted.md section 5)",
+            },
             "visual_inspection_by_model": {
                 "met": True,
                 "evidence": f"{len(vision)} keyframes inspected by a vision model; transcript never used as a substitute for a frame",
@@ -209,6 +237,10 @@ def main() -> None:
                 "met": True,
                 "partial": True,
                 "evidence": f"{len(prompt['sections'])} sections recovered; steps {prompt['steps_missing']} were never legible in any captured frame and are reported missing, not invented",
+            },
+            "independent_claim_verification": {
+                "met": True,
+                "evidence": "second reviewer (anthropic/claude-sonnet-5-5, vision) re-opened 15 cited frames: 13 confirmed (5 needed wording or citation corrections), 2 wrong and corrected - the engine chips were browser chrome, and the Brain file list was on a later frame; report in inspection/claim-verification.md",
             },
             "apps_have_source_and_status": {
                 "met": True,
@@ -224,13 +256,15 @@ def main() -> None:
         },
         "known_gaps": [
             f"7 of 36 deck slides never appear in any captured frame: the video skips deck numbers {[n for n in range(1, 37) if n not in slide_numbers]}",
-            "Prompt steps 5 and 8 scrolled past faster than one 0.5 s window; text not recoverable and not invented",
+            "Prompt step 8's heading never appears on screen (its subject is inferable only from step 17's reference); step 5's heading is also missing but four fragment lines were recovered",
+            "The prompt-window pass was run once (deepseek); the slides were re-run on anthropic after re-authentication, the prompt was not",
             "Spoken product name 'Grok Bot' is transcribed by YouTube ASR as 'Grockbot'/'Grockbot'; slide text and OCR are authoritative",
             "Vision descriptions are model output; every product claim is cross-checked against OCR text of the same frame where available",
+            "Screen-type labels come from the first vision pass: 5 keyframes labelled 'terminal' are in fact deck slides containing a terminal mock-up (verified on frame 002691), so 'terminal' means terminal-looking content, not a recorded session",
             "Source PTS mapping is nearest-frame, so a frame boundary can be off by one source frame (1/60 s)",
         ],
         "reviewer": {
-            "frames_inspected_by": "headless pi + deepseek/deepseek-flash (vision)",
+            "frames_inspected_by": "headless pi + deepseek/deepseek-flash (vision) for all 372 keyframes; deck slides additionally verified by anthropic/claude-sonnet-5-5",
             "ocr_by": "macOS Vision framework",
             "session_model_image_input": False,
             "note": "The orchestrating session model has no image input; visual inspection was routed to a vision-capable model and every finding is tied to a frame file the user can open.",

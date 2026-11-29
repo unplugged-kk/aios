@@ -45,7 +45,7 @@ same shape a Mission Control "objective" template should take.
 | 2 | PLAN FIRST | read twice, write `PLAN.md` (stack, diagram, data model, design system, screens, security, hosting, milestones) and `SCORECARD.md`, wait for yes | 1 |
 | 3 | STACK | Next.js App Router, React, TypeScript strict, Tailwind with design variables, shadcn + Radix restyled, Zod on the server, Drizzle with SQLite local and Postgres hosted, Vitest, Playwright, ESLint, pnpm, one-command install | 2 |
 | 4 | DATA MODEL | one typed schema file, generated migrations, FKs on, times as numbers; tables listed | 1 |
-| 5 | **not recovered** | unknown; the slide scrolled past this step | 0 |
+| 5 | **heading never captured** | design system: colour rules, real brand logos, self-hosted fonts, tabular numbers, one motion moment, empty-state copy | 4 (fragments) |
 | 6 | THE LOGIN AND THE MEMBER GATE | Skool email only, 6-digit code and one-time link, fast expiry, burn on use | 1 |
 | 7 | ENGINES AND AUTO ROUTING | engine connections, routing with a stated reason | 1 |
 | 8 | **not recovered** | referenced later as "Sealed keys as in step 8", so step 8 is the sealed-key vault | 0 |
@@ -63,8 +63,23 @@ same shape a Mission Control "objective" template should take.
 | 20 | THE BUILD LOOP | loop after milestones: QA every screen at desktop/phone, light/dark, member/admin; numbered P0/P1/P2 defect list; fix highest first; rerun gates; revert a fix that fails twice; one engine edits the tree at a time; scorecard must improve | 4 |
 | - | ACCEPTANCE CRITERIA | one command starts it with fake data; sign-in, churn removal, all four engines streaming with a reason, key last-4 only, agents live in Bot City and Board, brain read/write, every tool on its own page, suite/challenge/studio/subscriptions consistent, nothing sends or spends without approval, 8 gates pass, attack suite passes, both themes clean, scorecard honest | 6 |
 
-Recovered: 18 of 20 steps. Missing: 5 and 8 (step 8's subject is provable from step 17's
-reference to it).
+Recovered: 19 of 20 steps are at least partially present. Step 5's heading never appears on screen, but
+four lines of it are visible - they are moved into their own section in `prompt-verbatim.md` because the
+scroll jumped past the heading. Step 8 is identifiable only from step 17's reference to "Sealed keys as in
+step 8", which makes it the sealed-key vault.
+
+### 1.2b Step 5 fragment - verbatim
+
+```
+orange for anything waiting on the member, red for errors only. No green anywhere except a small Connected dot. Real
+brand logos for every engine and service, all the same size in the same tile, never redrawn, never recoloured. Self
+hosted fonts, tabular numbers on stats. One signature motion moment, and reduced motion turns it off.
+Every empty screen says what to do next. Every button says what it does.
+```
+
+Frames: `frames/frame_002795.jpg` (23:17) through `frames/frame_002807.jpg` (23:23). The first sentence begins
+mid-word because the top of the panel is cut in every frame that shows it; the text visibly starts at "orange",
+so the preceding clause is not recoverable and is not guessed.
 
 ### 1.3 The 8 gates, verbatim
 
@@ -97,16 +112,18 @@ Use as a template for our own definition of done: every clause is testable.
 
 ### 2.1 AI Thumbnail Studio - remix prompt (verbatim as shown in the input box)
 
-Frame `frames/frame_002132.jpg` (17:45.5), still visible at 18:10 (`frames/frame_002168.jpg`):
+Frame `frames/frame_002132.jpg` (17:45.5), verified by the independent reviewer as **fully legible**
+(this corrected an earlier note that claimed the tail was cut):
 
 ```
 Replace the person with the man from my face reference photo, same position, pose, framing and
-lighting as the original person, looking at the camera. Change th[?]
+lighting as the original person, looking at the camera. Change the main title text to: "". Keep
+everything else identical.
 ```
 
-The tail is cut by the input box edge in every frame, so the last words are unreadable; `[?]` marks
-the cut. An earlier frame of the same box reads "...reight the scene" in OCR
-(`frames/frame_002089.jpg`), where the visible word is most likely "relight" but OCR is not proof.
+The empty quotes are the original: the title placeholder is left blank. Adjacent controls on the same
+frame: model picker "Nano Banana Pro - Higgsfield credits, best likeness, che...", "Size: 2K",
+"1 render", "1 render - ~$0.10 each - ~$0.10 total 30 to 90s".
 
 Normalised: image-edit prompt template = {subject swap from reference photo} + {preserve pose,
 framing, lighting} + {preserve eye contact} + {one adjustable element}.
@@ -145,8 +162,22 @@ observability level a run record should carry.
 
 ## 4. What is not extractable
 
-- The full text of steps 5 and 8.
-- The tail of the thumbnail remix prompt.
+- The heading and the opening clause of step 5's design-system rules.
+- The full text of step 8, inferable only from the phrase "Sealed keys as in step 8".
 - The exact wording of the system personas behind each engine; the video only shows the product's
   own prompt surfaces.
 - Any prompt used to generate the slide deck or the thumbnail of this video itself.
+
+## 5. Cross-model verification of the deck transcriptions
+
+Every deck slide was transcribed twice: first with `deepseek/deepseek-flash`, then independently with
+`anthropic/claude-sonnet-5-5` after the user re-authenticated anthropic. Both passes are kept -
+`inspection/slides/` is the promoted primary (sonnet), `inspection/slides-deepseek/` is the first pass.
+Disagreement was 1 of 29 headings and 7 of 29 card lists, and in every case the second pass read strictly
+more of the same pixels: the full title ("I built the ultimate AI agent operating system."), numbered card
+prefixes ("1 - Paste it once"), card labels instead of bare numbers ("22,000 YOUTUBE SUBSCRIBERS",
+"$5,500 PAID BY GOOGLE"), slide 34's five cards (PLAN / ENGINES / VAULT / BRAIN / LOOP) and slide 35's four
+steps (Enter your email / Get a code / Log in / Auto updates). No claim in this library was contradicted;
+the second pass added detail and corrected two first-pass errors (slide 1's truncated heading, slide 34's
+empty card list). The prompt-window pass was **not** re-run, so the recovered prompt still comes from the
+first (deepseek) pass plus the OCR cross-check.

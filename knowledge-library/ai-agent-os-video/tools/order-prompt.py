@@ -19,6 +19,22 @@ from pathlib import Path
 HEAD = re.compile(r"^(ROLE AND OPERATING RULES|STEP \d+[:.].*|ACCEPTANCE CRITERIA|THE 8 GATES)\s*$")
 STEP_NUM = re.compile(r"^STEP (\d+)")
 
+# Lines that are plainly design-system rules leaked into the preceding STEP because the
+# scroll jumped past that step's heading. Matched literally, so this moves nothing else.
+DESIGN_FRAGMENTS = (
+    "orange for anything waiting on the member",
+    "no green anywhere",
+    "real brand logos",
+    "self hosted fonts",
+    "tabular numbers on stats",
+    "signature motion moment",
+    "every empty screen says what to do next",
+    "every button says what it does",
+    "brand logos for every engine",
+    "hosted fonts, tabular numbers",
+)
+DESIGN_SECTION = "STEP 5: DESIGN SYSTEM (heading never captured)"
+
 
 def norm(line: str) -> str:
     return re.sub(r"\s+", " ", line.strip().lower())
@@ -76,6 +92,9 @@ def main() -> None:
                 current = text
                 if current not in order:
                     order.append(current)
+                continue
+            if any(text.lower().startswith(k) for k in DESIGN_FRAGMENTS):
+                add(DESIGN_SECTION, text)
                 continue
             add(current, text)
 

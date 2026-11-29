@@ -73,16 +73,19 @@ document that carries the file:line proof.
 
 | Role | Definition | Wired to hosts | Model available at audit time | Status |
 |---|---|---|---|---|
-| Architect | `~/.pi/agent/subagent-manager/agents/architect.yml` (opus-5-5, opus-4-8 fallback) | pi only | **no** (anthropic OAuth expired) | configured-not-operational at audit time |
+| Architect | `~/.pi/agent/subagent-manager/agents/architect.yml` (opus-5-5, opus-4-8 fallback) | pi only | failed during the audit (anthropic OAuth expired), **works after the user re-authenticated**: `claude-opus-5-5` and `claude-sonnet-5-5` both reply | implemented |
 | Coder | `coder.yml` | pi only | yes (commandcode deepseek-v4.1-flash) | implemented |
 | Researcher | `researcher.yml` | pi only | **was** commandcode/gpt-6.1-terra -> 403; changed on 2026-11-29 to `commandcode/deepseek/deepseek-v4.1-flash` | implemented after fix |
-| Reviewer | `reviewer.yml` (anthropic sonnet-5-5) | pi; plus `agents/reviewer.md` on 5 hosts | **no** (anthropic OAuth) | partial |
+| Reviewer | `reviewer.yml` (anthropic sonnet-5-5) | pi; plus `agents/reviewer.md` on 5 hosts | works after re-authentication; verified by a real reviewer spawn on 2026-11-29 | implemented |
 | Tasker | `tasker.yml` (deepseek-v4.1-flash) | pi only | yes | implemented |
-| Writer | `writer.yml` (anthropic sonnet-5-5) | pi only | **no** | partial |
+| Writer | `writer.yml` (anthropic sonnet-5-5) | pi only | same credential as reviewer, so works after re-authentication; not exercised in this session | implemented (unexercised) |
 
 Verified by launching each type during this audit: the three anthropic-backed types failed with
 `OAuth refresh failed for anthropic ... Refresh token expired`; the commandcode researcher failed
-with `403 MODEL_NOT_IN_PLAN` before the fix (`integration-gaps.md` section 2).
+with `403 MODEL_NOT_IN_PLAN` before the fix (`integration-gaps.md` section 2). The user then
+re-authenticated anthropic and openai-codex, and the reviewer type was re-verified by a real spawn.
+The lesson stands: credential state changed twice in one session, which is why provider health is
+modelled as data in `architecture/contracts.md` section 1.
 
 ## 5. Consequences for the build order
 

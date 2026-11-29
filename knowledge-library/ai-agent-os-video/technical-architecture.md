@@ -30,7 +30,7 @@ rewrite)".
 | Resend Pro | "Sign in codes by email." |
 | Upstash Redis | "Rate limits." |
 | Sentry | "Catches errors." |
-| GitHub | "The code and the Brain." |
+| GitHub | "The code and the Brain." (the Brain itself is the app's own notes store at `example.test/brain`, "Synced to GitHub - Push and pull.") |
 
 Frame: `frames/frame_002614.jpg` (21:46.5), `frames/frame_002615.jpg` (21:47).
 
@@ -69,10 +69,14 @@ mission-control plane needs: run, run step, approval, audit, usage, connection.
 | Secret scan | "A secret scan runs before every commit" | prompt STEP 17 and gate list |
 | Master key | "An encrypted Vercel secret" | deck 31 |
 | Attack suite | "write an attack suite (other members' rows, replayed webhooks, forged sessions, script injection, brute force codes) and keep it in the tests" | prompt STEP 17 |
+| Attack suite, as rendered | "SECURITY ATTACK SUITE - 11 OF 11 PASSED", "11 passed (39.2s)", `pnpm exec playwright test e2e/attack.spec.ts` | deck 32 `frames/frame_002691.jpg` |
+| Per-session spend cap | "$0.00 counted this session of $10", options $5/$10/$25/$50/$100, "A step that would go over the cap does not start. Each step shows what it is expected to cost before you run it." | `frames/frame_000541.jpg` |
+| Keys die with access | "If your Skool access ends, your saved keys are deleted from this machine." | `frames/frame_000541.jpg` |
 | Churn | access removed on the next request | prompt ACCEPTANCE |
 
-The narration adds "1,400 tests over multiple days, all passing" (22:30-22:40). The frame shows only
-the attack-test slide and one Playwright invocation, so the count is a claim, not a verification.
+The narration adds "1,400 tests over multiple days, all passing" (22:30-22:40). The frame shows a
+rendered attack-suite result of **11 tests**, not 1,400, and the terminal is a screenshot inside a
+slide rather than a recording. Treat 1,400 as narration and 11 as the visible evidence.
 
 ## 5. Deployment and delivery model
 

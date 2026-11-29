@@ -36,18 +36,23 @@ is missing **state**.
 
 ## 2. Credentials and provider access are the sharpest operational gap
 
-The ecosystem advertises many runtimes. On this machine, most of the credentials actually fail.
-This was found by making real (cheap, read-only) requests during the audit, not by reading config:
+The ecosystem advertises many runtimes. On this machine, most of the credentials failed during the
+audit. This was found by making real (cheap, read-only) requests, not by reading config. **Anthropic
+and OpenAI Codex were re-authenticated by the user after the audit; the table records both states so
+the failure mode stays visible.**
 
 | Provider / runtime | Declared | Verified state at audit time | Evidence |
 |---|---|---|---|
-| anthropic (OAuth) | 18 models including `claude-opus-5-5`, `claude-sonnet-5-5` | **expired**: `invalid_grant / Refresh token expired` - every anthropic-backed agent fails to start | `pi auth` error captured by this session; repeated on 2 subagent launches |
-| openai / openai-codex (OAuth) | 42 + 10 models | access tokens past expiry (`~/.pi/agent/auth.json` `.openai.expires`, `.openai-codex.expires` < now) | `audit/runtime-inventory.md` |
+| anthropic (OAuth) | 18 models including `claude-opus-5-5`, `claude-sonnet-5-5` | expired during the audit (`invalid_grant / Refresh token expired`, which killed 2 subagent launches and both vision probes); **re-authenticated afterwards, verified `pi -p --provider anthropic --model anthropic/claude-sonnet-5-5` and `anthropic/claude-opus-5-5` both reply** | `~/.pi/agent/auth.json` `.anthropic.expires`; probe runs captured in this session |
+| openai / openai-codex (OAuth) | 42 + 10 models | `openai` still past expiry; `openai-codex` re-authenticated (valid ~240 h) and answers, but a ChatGPT-account Codex refuses some model ids (`gpt-5.5-codex` -> "not supported when using Codex with a ChatGPT account") | `~/.pi/agent/auth.json`; probe run in this session |
 | xai (OAuth) | `grok-4.7` etc. | expired | same |
 | google (API key) | 24 models | **401 API key not valid** on a real call | probe run in this session |
 | opencode, opencode-go (API keys) | 85 + 31 models | **401 invalid credential / api_key_expired** | probe run in this session |
 | commandcode (OAuth, valid) | plan-restricted subset | `gpt-6.1-terra` refused with **403 MODEL_NOT_IN_PLAN**; `deepseek` models work | subagent launches + probe runs |
 | deepseek (API key) | `deepseek-flash` (declares `image` input) | **works**, and is the only vision-capable credential that answered | probe run in this session |
+
+Verified at 2026-11-29 for the design consequence: credential state changes under you, which is the
+whole argument for health-as-data in `architecture/contracts.md` section 1.
 
 Consequence for the design, not just for the audit: a runtime adapter must treat "configured" and
 "usable" as different states and expose auth health per provider. Four of the six agent types

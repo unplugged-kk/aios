@@ -4,35 +4,23 @@
   "heading": "The old way: a zip file.",
   "subheading": "",
   "lines": [
-    "1",
-    "A zip in Skool",
-    "The Product Suite.",
-    "2",
-    "A bug gets fixed",
-    "I repost it.",
-    "3",
-    "Everyone downloads",
-    "Again.",
-    "4",
-    "Feed your AI",
-    "All over again.",
     "Now it is a live app. Fix it once, everyone gets it."
   ],
   "cards": [
     {
-      "name": "A zip in Skool",
+      "name": "1 - A zip in Skool",
       "role": "The Product Suite."
     },
     {
-      "name": "A bug gets fixed",
+      "name": "2 - A bug gets fixed",
       "role": "I repost it."
     },
     {
-      "name": "Everyone downloads",
+      "name": "3 - Everyone downloads",
       "role": "Again."
     },
     {
-      "name": "Feed your AI",
+      "name": "4 - Feed your AI",
       "role": "All over again."
     }
   ],

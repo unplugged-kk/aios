@@ -60,11 +60,15 @@ are the author's stated relationship, not an observed runtime call graph.
 
 ## 4. Agent observability that the app shows
 
-- **Bot City** (`192.168.1.33:3230/city`): "Your agents and sub agents at work in one office. Each
-  walks to the desk, shelf or room where its task stands." Frame `frames/frame_000787.jpg`.
-  A "0 Waiting on you" counter is visible in the header at 06:56 (`frames/frame_000833.jpg`), which is the human-attention queue.
-- **Board / kanban**: a simple kanban view is shown as an alternative to the 3D office (deck 09 and
-  the narration at 06:51).
+- **Bot City** (`192.168.1.33:3230/city`): "Your agents and sub agents at work in one office." An
+  isometric 3D office with desks and labelled rooms, plus per-engine waiting counts ("Grok Bot 2
+  waiting", "Claude 2 waiting") and "Waiting on you 4". Frame `frames/frame_000787.jpg` (06:33).
+- **Board / kanban**: real, not narration. The same screen has an `Office` / `Board` toggle; the Board
+  shows four columns - "Waiting on you - Needs your OK before it goes on", "Pending - In line, not
+  started yet", "Running - Being worked on right now", "Done - Finished, result kept" - with cards
+  carrying agent, engine and model ("test 2 - Grok Bot - Set by your Bot"). Frames
+  `frames/frame_000833.jpg` (06:56, counters "0 Waiting on you / 0 Pending / 0 Running / 18 Done /
+  0 Failed"), `frames/frame_000843.jpg` (07:01, dark theme), `frames/frame_001001.jpg` (08:20).
 - **Mission control**: a nav item in the app chrome at 05:21
   (`frames/frame_000645.jpg`) - the same concept this project is being built for.
 

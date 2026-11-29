@@ -16,28 +16,35 @@ Every row was identified from a frame, not from the narration. Columns:
 
 | Product | t / frame | Evidence | Category | Visible capabilities | Speech | Site check | Confidence |
 |---|---|---|---|---|---|---|---|
-| Grok Bot | 00:00.0 `frames/frame_000002.jpg` | `ocr:"Grok Bot"`; deck 04, 05, 07, 10, 36 | AI assistant account | one of four engines; can be the orchestrator ("the boss, great but costly"); starter agents and Grok Bots in the bundle | no (ASR: "Grockbot") | x.ai 403 | high |
-| Claude / Claude Code | 00:00.0 `frames/frame_000002.jpg` | `ocr:"Claude Code"` chip; deck 04, 05, 21, 36 | coding agent | one of four engines; runs the Offer Builder best; "35+ Claude systems" | yes | claude.ai 403 | high |
-| Gemini | 00:00.0 `frames/frame_000002.jpg` | `ocr:"Ask Gemini"`; deck 04, 05 | assistant | one of four engines; runs ICP research best | yes | gemini.google.com 200 | high |
-| Codex | 00:00.0 `frames/frame_000002.jpg` | `ocr:"Codex"`; deck 04, 05, 33, 34 | coding agent | one of four engines; named as one of the two places to paste the build prompt | yes | openai.com/codex 200 | high |
+| Grok Bot | 00:00.0 `frames/frame_000001.jpg` | app engine selector "Engine: Auto / Grok Bot / Claude / Gemini" plus "Model: Auto / Fast / Balanced / Best"; card "Grok Bot - Demo"; deck 04, 05, 07, 10, 36 | AI assistant account | one of four engines; can be the orchestrator ("the boss, great but costly"); starter agents and Grok Bots in the bundle | no (ASR: "Grockbot") | x.ai 403 | high |
+| Claude | 00:00.0 `frames/frame_000001.jpg` | engine selector option "Claude"; card "Claude - Demo"; router fits it 100 ("Claude is your best fit for writing") at `frames/frame_000398.jpg`; deck 04, 05, 21, 36. The string "Claude Code" at frame 1 is a *browser bookmark*, not app UI | assistant / coding | one of four engines; runs the Offer Builder best; "35+ Claude systems" | yes | claude.ai 403 | high |
+| Gemini | 00:00.0 `frames/frame_000001.jpg` | engine selector option "Gemini"; card "Gemini - Demo"; router fit 50 at `frames/frame_000398.jpg`; deck 04, 05. "Ask Gemini" seen at frame 1 is Chrome's toolbar button, not app UI | assistant | one of four engines; runs ICP research best; backs the Nano Banana image service | yes | gemini.google.com 200 | high |
+| Codex | 00:00.0 `frames/frame_000001.jpg` | sidebar "Engines" footer icon and the fourth "Your engines, wired in" card ("Codex - Demo"); router fit 0 at `frames/frame_000398.jpg`; deck 04, 05, 33, 34. **Not** selectable in the frame-1 engine selector, which offers Auto / Grok Bot / Claude / Gemini | coding agent | one of four engines; named as one of the two places to paste the build prompt | yes | openai.com/codex 200 | high |
 | Meta Muse | 02:00.0 `frames/frame_000241.jpg` | deck 04 card "Meta Muse = ACCOUNT"; `ocr:"Meta Muse"` | account (engine unproven) | appears only as an extra account the author pays for; no integration shown | yes ("a Metamuse account") | not checked | medium |
 | Hermes | 07:03.0 `frames/frame_000847.jpg` | deck 10 card "Hermes = Runs the team."; `ocr:"Hermes"` | orchestrator agent | intended to run every dashboard and hand tasks to the other engines | yes | unknown (author's own agent) | high |
 | Fable | 07:03.0 `frames/frame_000847.jpg` | deck 10 card "Fable = Writes the code."; `ocr:"Fable"` | coding model | wrote the app; cross-checked by another model in a loop | yes | model id `claude-fable-5` exists in the local catalog (`~/.pi/agent/models-store.json`) | high |
 
 ## B. Connected apps inside the key vault
 
-Slide 08 lists the vault as "Paste a key once / Sealed / Shared behind the scenes" with the logos
-`Apify`, `Instantly`, `Whop`, `AI Ark`, `Lovable`. Slide 07 adds "Connect apps: Apify, Instantly and
-more."
+Frame `frames/frame_000506.jpg` is the live `/connections` page: a "Services" list reading
+"4 of 10 connected" with `Apify`, `Instantly`, `Whop`, `Nano Banana` connected and `AI Ark`,
+`Spaceship`, `ScaledMail`, `Higgsfield`, `Clay`, `Lovable` not connected. Frame
+`frames/frame_000541.jpg` is `/suite/keys` ("Keys and limits") showing the sealing rule. Slide 08
+states the same idea as three steps: "Paste it once", "Sealed", "Shared behind the scenes"; slide 07
+adds "Connect apps: Apify, Instantly and more."
 
 | Product | t / frame | Evidence | Category | Visible capabilities | Speech | Site check | Confidence |
 |---|---|---|---|---|---|---|---|
-| Apify | 03:36.0 `frames/frame_000433.jpg` | deck 07 card + `ocr:"Apify, Instantly and more."` | automation / scraping | listed as a connectable app whose key is stored once | no (ASR: "Ampify") | apify.com 200 | high |
+| Apify | 03:36.0 `frames/frame_000433.jpg` | deck 07 card; live row "Apify - Demo" at `frames/frame_000506.jpg` | automation / scraping | listed as a connectable app whose key is stored once | no (ASR: "Ampify") | apify.com 200 | high |
 | Instantly | 03:36.0 `frames/frame_000433.jpg` | deck 07 card | cold email | connectable app; key stored once, shared across engines | yes | instantly.ai 200 | high |
-| Whop | 04:12.5 `frames/frame_000506.jpg` | deck 08 logo row; `ocr:"Whop"` | commerce / community | connectable app | no | whop.com 200 | medium (logo-only) |
-| AI Ark | 04:12.5 `frames/frame_000506.jpg` | deck 08 logo row | unknown | connectable app, purpose not shown | no (ASR: "Arc") | not checked | low (name legible, purpose not) |
-| Lovable | 03:36.0 `frames/frame_000433.jpg` | `ocr:"Lovable"` at 03:36 | app builder | connectable app | yes | lovable.dev 403 | medium |
-| Higgsfield | not legible in any frame | speech only ("using Higsfield to create these amazing images") | image generation | used to render images in the Digital Product Suite | speech only | not checked | low - **not visually confirmed**, listed for completeness |
+| Whop | 04:12.5 `frames/frame_000506.jpg` | live row "Whop - Demo"; also the payment rail on the suite price step (`frames/frame_002115.jpg`: "Whop takes a small fee") | commerce / payments | connectable app; takes a fee on product sales | no | whop.com 200 | high |
+| AI Ark | 04:12.5 `frames/frame_000506.jpg` | live row "AI Ark - Not connected - Finds checked emails for the people you picked." | email verification | finds verified emails for a chosen list | no (ASR: "Arc") | not checked | high |
+| Lovable | 03:36.0 `frames/frame_000433.jpg` | `ocr:"Lovable"` at 03:36; live row "Lovable - Not connected" at `frames/frame_000506.jpg` | app builder | connectable app | yes | lovable.dev 403 | high |
+| Higgsfield | 00:00.0 `frames/frame_000001.jpg` | services column "Higgsfield 1 run"; "Higgsfield - Not connected - AI photos and video." at `frames/frame_000506.jpg`; sealing rule at `frames/frame_000541.jpg`; model picker "Nano Banana Pro - Higgsfield credits..." at `frames/frame_002132.jpg` | image generation | renders and edits images; every picture shows its price and waits for approval | yes | not checked | high |
+| Nano Banana | 04:12.5 `frames/frame_000506.jpg` | live row "Nano Banana - The Gemini image model. Makes and edits pictures. Uses your Gemini key." | image generation | Gemini image model behind a connected service | no | not checked | high |
+| Spaceship | 04:12.5 `frames/frame_000506.jpg` | live row "Spaceship - Domains for your sending inboxes." | domains | domain registration for cold-email infrastructure | no | not checked | high |
+| ScaledMail | 04:12.5 `frames/frame_000506.jpg` | live row "ScaledMail - Inboxes for your outreach." | cold email | inbox provisioning | no | not checked | high |
+| Clay | 04:12.5 `frames/frame_000506.jpg` | live row "Clay - Finds and enriches leads." | lead enrichment | enrichment for outreach lists | no | not checked | high |
 
 ## C. The product under construction (the "AI Agent OS" itself)
 
@@ -46,7 +53,7 @@ more."
 | Hub / ask box | 00:31.5 `frames/frame_000064.jpg` | `ocr:"Ask anything, or search 99 tools"`, engine chips | control plane UI | single prompt box, engine chips, auto routing, approval of drafted email, dark/light toggle | high |
 | Bot City | 00:11.5 `frames/frame_000024.jpg` | `ocr:"Bot City"`, on-screen line "Your agents and sub agents at work in one office" | agent observability | 3D office view of running agents, plus a kanban "Board" alternative | high |
 | AI Systems Library | 00:41.0 `frames/frame_000083.jpg` | `ocr:"AI Systems Library"`, "0 of 4 plugged in" | skills registry | category tiles, search across skills and tools, "99 tools" claim in the ask box | high |
-| Connections / vault | 04:30.0 `frames/frame_000541.jpg` | `ocr:"Sealed"` at 04:30; `ocr:"Paste it once"` at 04:44.5 `frame_000570.jpg`; deck 07/08 | secret vault | paste key once, sealed, test, per-app tiles, only last 4 characters shown | high |
+| Connections / vault | 03:36.0 `frames/frame_000506.jpg` | live `/connections` "4 of 10 connected"; `/suite/keys` at 04:30 `frames/frame_000541.jpg` ("A key is sealed the moment you save it. After that only its last 4 characters are ever shown."); deck 07/08 | secret vault | 10 services with purposes, paste key once, sealed, per-session spend cap, Demo/Live toggle, keys deleted if Skool access ends | high |
 | Agents | 00:11.5 + deck 09 | on-screen "new agent", backend choice, task text, sub-agents, tools | agent registry | create agent, colour/icon, upload `soul.md`, pick backend, task prompt, sub-agents, tool access, run | high |
 | Digital Product Suite | 00:24.0 `frames/frame_000049.jpg` | `ocr:"Digital Product Suite"`; deck 19 | workflow | idea → buyer → plan → ebook → images → creator voice, plus Airbnb photo and ad remake variants | high |
 | AI Thumbnail Studio | 00:31.5 `frames/frame_000064.jpg` | `ocr:"AI Thumbnail Studio"`; deck 22 | media tool | prompt, choose face, render count, 2K/4K, model picker, result in ~10 s | high |

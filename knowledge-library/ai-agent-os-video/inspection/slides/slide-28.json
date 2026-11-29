@@ -2,21 +2,17 @@
   "slide_number": "28 / 35",
   "section": "28 / PART 16 \u00b7 LOGIN",
   "heading": "Your Skool email. A code. You're in.",
-  "subheading": "app.aisystemsociety.io",
+  "subheading": "app.aisystemssociety.io",
   "lines": [
     "PART",
     "16",
     "REAL SCREEN FROM THE APP",
     "Sign in to AI Agent OS",
-    "Sign in with your Skool account email. We send you a 6 digit",
-    "code and a one-time link.",
+    "Sign in with your Skool account email. We send you a 6 digit code and a one-time link.",
     "Skool account email",
     "Email me a code",
-    "Or sign in with a one-time passcode instead:",
-    "By joining AI Systems Society, you're opting in to a proven and repeatable",
-    "path to AI for everyone. We're also going to give AI to your kids while you unlock AI for yourself.",
-    "in",
-    "1"
+    "Plugs into the tools you already use",
+    "Free for AI Systems Society members. You bring your own API keys, so each provider bills your usage to you."
   ],
   "cards": [
     {
@@ -33,7 +29,7 @@
     }
   ],
   "footer": "",
-  "confidence": "medium",
+  "confidence": "high",
   "frame": "frames/frame_002472.jpg",
   "timestamp": "20:35.5",
   "ocr_number_line": "28 / 35"

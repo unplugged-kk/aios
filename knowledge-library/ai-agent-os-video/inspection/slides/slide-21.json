@@ -4,23 +4,16 @@
   "heading": "Personal brand pays.",
   "subheading": "",
   "lines": [
-    "21 / 35",
-    "22,000",
-    "YOUTUBE SUBSCRIBERS",
-    "Just crossed it.",
-    "$5,500",
-    "PAID BY GOOGLE",
-    "From YouTube.",
     "So I am building a personal brand studio. Step 1: the AI Thumbnail Studio."
   ],
   "cards": [
     {
-      "name": "22,000",
-      "role": "YOUTUBE SUBSCRIBERS - Just crossed it."
+      "name": "22,000 YOUTUBE SUBSCRIBERS",
+      "role": "Just crossed it."
     },
     {
-      "name": "$5,500",
-      "role": "PAID BY GOOGLE - From YouTube."
+      "name": "$5,500 PAID BY GOOGLE",
+      "role": "From YouTube."
     }
   ],
   "footer": "",

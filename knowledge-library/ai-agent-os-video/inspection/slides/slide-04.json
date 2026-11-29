@@ -3,7 +3,9 @@
   "section": "04 / PART 01 \u00b7 THE PROBLEM",
   "heading": "Too many AI accounts.",
   "subheading": "",
-  "lines": [],
+  "lines": [
+    "No tool put them in one place. So I built one."
+  ],
   "cards": [
     {
       "name": "Grok Bot",
@@ -38,7 +40,7 @@
       "role": "ALL DAY LONG"
     }
   ],
-  "footer": "No tool put them in one place. So I built one.",
+  "footer": "",
   "confidence": "high",
   "frame": "frames/frame_000247.jpg",
   "timestamp": "02:03.0",

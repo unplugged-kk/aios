@@ -12,15 +12,23 @@ Observed routes: `/`, `/agents`, `/agents/new`, `/agents/agt_<id>`, `/city`, `/l
 
 | Step | What happens on screen | Frames |
 |---|---|---|
-| 1 | User types into "Ask anything, or search 99 tools" and picks a mode: `Auto`, `Chat`, `Agent` | `frames/frame_000297.jpg` (02:28) |
+| 1 | User types into "Ask anything, or search 99 tools" and picks a mode: `Auto`, `Chat`, `Agent` (chips visible full size on the live Hub at `frames/frame_000001.jpg`; slide 05/35 embeds the same UI at 02:28) | `frames/frame_000001.jpg`, `frames/frame_000297.jpg` (slide) |
 | 2 | With `Auto`, a plain question ("What is the best cat in the world?") is routed to Claude | `frames/frame_000347.jpg` (02:53) |
 | 3 | An action request ("send an email to my VA saying your invoice is paid") produces a drafted email rather than a send | `frames/frame_000390.jpg` (03:14.5) |
 | 4 | The draft is presented with an `Approve` control; only approval sends it | `frames/frame_000398.jpg` (03:18.5) |
 | 5 | The deck states the routing rule: "Type the job. Auto sends it to the best engine and says why." | `frames/frame_000432.jpg` (03:35.5) |
 
-Engine chips visible in the chrome: "Ask Gemini", "Codex", "Claude Code" (`frames/frame_000001.jpg`).
-Header badge: "0 of 4 plugged in, 4 demo" (`frames/frame_000091.jpg`) - i.e. demo engines count as
-plugged in for the demo path.
+The app's own selector is `Engine: Auto / Grok Bot / Claude / Gemini` plus `Model: Auto / Fast /
+Balanced / Best` (`frames/frame_000001.jpg`). Do not confuse it with the browser chrome on the same
+frame: "Ask Gemini" is Chrome's toolbar button and "Claude Code" is a bookmark. Codex exists as an
+engine but is not in the frame-1 selector; it appears in the sidebar "Engines" footer, in the "Your
+engines, wired in" cards, and in the router's fit list. Header badge: "0 of 4 plugged in, 4 demo"
+(`frames/frame_000091.jpg`) - demo engines count as plugged in for the demo path.
+
+The router's explanation is visible at `frames/frame_000398.jpg`: per-engine fit scores (Grok Bot 35,
+Claude 100, Gemini 50, Codex 0), "Routed to Claude - Claude Sonnet", "Claude is your best fit for
+writing". That is a `routing_reason` rendered as UI, and it is the cheapest observability idea in the
+whole product.
 
 ## W2. Key vault: paste once, sealed, shared
 
@@ -32,7 +40,17 @@ plugged in for the demo path.
 | 4 | A test action confirms the key works ("run a test and it'll tell me everything is running", speech at 04:37) | speech only |
 | 5 | Only the last 4 characters are ever displayed | deck 08 + deck 31 "Only 4 show" |
 
-Connected app tiles on the vault screen: Apify, Instantly, Whop, AI Ark, Lovable.
+The live `/connections` page (`frames/frame_000506.jpg`) reads "4 of 10 connected" and lists ten
+services with a one-line purpose each: Apify, Instantly, Whop, Nano Banana (connected); AI Ark
+("Finds checked emails for the people you picked."), Spaceship ("Domains for your sending inboxes."),
+ScaledMail ("Inboxes for your outreach."), Higgsfield ("AI photos and video."), Clay ("Finds and
+enriches leads."), Lovable (not connected).
+
+`/suite/keys` (`frames/frame_000541.jpg`) adds three controls that matter for our design: "A key is
+sealed the moment you save it. After that only its last 4 characters are ever shown.", a per-session
+**spend cap** ("$0.00 counted this session of $10", options $5/$10/$25/$50/$100, "A step that would go
+over the cap does not start. Each step shows what it is expected to cost before you run it."), a
+Demo/Live toggle, and "If your Skool access ends, your saved keys are deleted from this machine." 
 
 ## W3. Agent create → run → observe
 
@@ -54,7 +72,7 @@ Constraint visible on screen: "One run at a time for each agent."
 |---|---|
 | Problem framing: each AI starts from zero; the earlier fix was push/pull between two accounts through a GitHub repo | deck 13 `frames/frame_000909.jpg` (07:34) |
 | Now: "The Brain - your central nervous system. Notes and memories about you and your work. Synced to GitHub." | deck 14 `frames/frame_000956.jpg` (07:57), `frames/frame_000991.jpg` (08:15) |
-| Content visible: repo file list with 100-day challenge, about, AI system society, brand voice rules, business overview, ideal customer profile | `frames/frame_000997.jpg` (08:18) |
+| Content visible on the live Brain page (`/brain?note=Context/About Jordan.md`): note list "100-Day First-Client Chall...", "About Jordan", "AI Systems Society", "Brand voice rules", "Business overview", "Ideal customer profile", "Offers and pricing ladder", "Tools stack"; header "From GitHub", "37 notes, 109 links". The demo host is `example.test/brain`, so no github.com page appears in any frame | `frames/frame_001060.jpg` (08:49.5) |
 | Contract from the prompt: "the Brain is read before a run and written after" | prompt ACCEPTANCE CRITERIA, `prompt-verbatim.md` |
 
 ## W5. Tool page → result → reuse
@@ -74,8 +92,8 @@ the database without a code change.
 
 | Step | Screen | Frames |
 |---|---|---|
-| 1 | `/settings/subscriptions`: "Every AI subscription you pay for, what it costs a month and when it renews. Only you." | `frames/frame_001245.jpg` (10:22) |
-| 2 | Monthly total shown ($114.99 on the sample screen) | same frame |
+| 1 | Deck 17/35 "What am I spending?" with an embedded screenshot of the subscriptions screen; the route itself is not visible on this frame | `frames/frame_001245.jpg` (10:22) |
+| 2 | Totals: "Total a month $114.99", "$1,379.88 a year across 6 subscriptions"; rows Claude $20.00, Grok Bot $30.00, Gemini $19.99, Hermes box $12.00, xAI API $25.00, Northwind Notes $8.00; "Next 3 renewals" | same frame (`frames/frame_001251.jpg` at 10:25 is the live page) |
 | 3 | `add subscription` affordance | `frames/frame_001345.jpg` (11:12) |
 | 4 | Prompt adds overlap flags ("flags overlap") | prompt STEP 15 |
 
@@ -104,7 +122,7 @@ Higgsfield name never appears on screen.
 |---|---|---|
 | 1 | `/thumbnails`: inspiration gallery, creator faces (Alex Hormozi, Iman Gadzhi, Iman Unscripted, Cole Gordon, Daniel Fazio), original thumbnail with title "Grok Bot Is Now Only $20 - Here Are 9 Wild Use Cases" | `frames/frame_002089.jpg` (17:24), `frames/frame_002132.jpg` (17:45.5) |
 | 2 | Controls: choose face reference, number of renders, 2K/4K, model picker | same frames |
-| 3 | Remix prompt describes an invariant-preserving subject swap | `frames/frame_002132.jpg`, see `prompts-extracted.md` |
+| 3 | Remix prompt (fully legible): "Replace the person with the man from my face reference photo, same position, pose, framing and lighting as the original person, looking at the camera. Change the main title text to: \"\". Keep everything else identical." Model picker shows "Nano Banana Pro - Higgsfield credits", Size 2K, "1 render - ~$0.10 each" | `frames/frame_002132.jpg`, see `prompts-extracted.md` |
 | 4 | Result: "Original / v1 - generating from this", new render with the face swapped; cost line "1 render ~$0.10 each ~$0.10 total 30 to 90s" plus keyboard shortcuts | `frames/frame_002168.jpg` (18:03.5), `frames/frame_002147.jpg` (17:53) |
 
 ## W10. Skills library
@@ -130,8 +148,12 @@ From the prompt's STEP 19/20 and the narration: plan first, milestones, then a l
 (desktop + phone, light + dark, member + admin), a numbered P0/P1/P2 defect list, fix the highest
 first, rerun all gates, revert a fix that fails twice, one engine editing the tree at a time, and a
 scorecard proving improvement. The narration adds that two models were used adversarially (one
-writes, one attacks, findings feed back). The video shows the loop's *rules* and one terminal
-Playwright run (`frames/frame_002691.jpg`), not the loop in progress.
+writes, one attacks, findings feed back). The video shows the loop's *rules* and one terminal mock-up
+(`frames/frame_002691.jpg`, slide 32/35), not the loop in progress. That mock-up is worth reading
+literally: "SECURITY ATTACK SUITE - 11 OF 11 PASSED" and "11 passed (39.2s)" for
+`pnpm exec playwright test e2e/attack.spec.ts`. Eleven named attack tests (IDOR, brute force, CSRF,
+XSS, SSRF, paid steps, kill switch, key leakage, admin escalation, session, security.txt) is what the
+frame proves; the spoken "1,400 tests" is not supported by any frame.
 
 ## What no frame supports
 

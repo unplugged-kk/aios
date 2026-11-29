@@ -40,7 +40,12 @@
         "connections (sealed key, last 4 only), engine preferences and routing, tool flags, runs and run steps, approvals, usage",
         "events in credits, agents, board tasks, brain notes, challenge enrolments and daily outreach logs, suite projects,",
         "thumbnail renders and subscriptions.",
-        "Static catalogs (engines, services, tools, categories) live in code as typed registries, not tables.",
+        "Static catalogs (engines, services, tools, categories) live in code as typed registries, not tables."
+      ]
+    },
+    {
+      "heading": "STEP 5: DESIGN SYSTEM (heading never captured)",
+      "lines": [
         "orange for anything waiting on the member, red for errors only. No green anywhere except a small Connected dot. Real",
         "brand logos for every engine and service, all the same size in the same tile, never redrawn, never recoloured. Self",
         "hosted fonts, tabular numbers on stats. One signature motion moment, and reduced motion turns it off.",
@@ -201,6 +206,7 @@
     2,
     3,
     4,
+    5,
     6,
     7,
     9,
@@ -217,7 +223,6 @@
     20
   ],
   "steps_missing": [
-    5,
     8
   ],
   "windows_used": 35,

@@ -13,26 +13,9 @@
     "Locked to you.",
     "Shared behind the scenes",
     "Every engine, every tool.",
-    "Apify",
-    "Instantly",
-    "Whop",
-    "AI Ark",
-    "Lovable",
     "Before: the same key pasted into five AIs."
   ],
   "cards": [
-    {
-      "name": "1 - Paste it once",
-      "role": "In Connections."
-    },
-    {
-      "name": "2 - Sealed",
-      "role": "Locked to you."
-    },
-    {
-      "name": "3 - Shared behind the scenes",
-      "role": "Every engine, every tool."
-    },
     {
       "name": "Apify",
       "role": ""

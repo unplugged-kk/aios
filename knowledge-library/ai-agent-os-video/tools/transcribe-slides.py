@@ -2,7 +2,7 @@
 """Verbatim transcription of each deck slide, one vision call per slide.
 
 Input: slide-index.raw.json (slide number -> best frame, produced from the OCR index)
-Output: inspection/slides/slide-NN.json
+Output: <out-dir>/slide-NN.json (default inspection/slides)
 """
 from __future__ import annotations
 
@@ -45,12 +45,13 @@ def main() -> None:
     ap.add_argument("--provider", default="deepseek")
     ap.add_argument("--model", default="deepseek/deepseek-flash")
     ap.add_argument("--only", default="", help="Comma separated slide numbers")
+    ap.add_argument("--out-dir", default="inspection/slides", help="Where slide-NN.json files go")
     args = ap.parse_args()
 
     lib = Path(args.library).resolve()
     pi = shutil.which("pi") or "pi"
     index = json.loads((lib / "slide-index.raw.json").read_text(encoding="utf-8"))
-    out_dir = lib / "inspection" / "slides"
+    out_dir = lib / args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
     wanted = [int(n) for n in args.only.split(",")] if args.only else sorted(int(k) for k in index)

@@ -12,7 +12,7 @@
     "sampling": "2 FPS fixed rate (0.5 s interval) via ffmpeg fps filter, timestamps from ffmpeg showinfo PTS, each frame mapped to nearest source-frame PTS",
     "ocr": "macOS Vision VNRecognizeTextRequest over all extracted frames",
     "inspection": "vision model (headless pi, provider deepseek, model deepseek/deepseek-flash) over keyframes",
-    "slides": "one vision pass per located deck slide, verbatim transcription",
+    "slides": "two independent vision passes per located deck slide (deepseek/deepseek-flash, then anthropic/claude-sonnet-5-5); both kept, sonnet promoted",
     "prompt": "per-frame vision transcription of the scrolled prompt, ordered by the prompt's own STEP headings",
     "transcript": "YouTube auto captions (en-orig), supporting evidence only"
   },
@@ -25,12 +25,13 @@
     "keyframes_inspected": 372,
     "pixel_scenes": 353,
     "slides_transcribed": 29,
-    "prompt_sections": 20,
+    "prompt_sections": 21,
     "prompt_steps_found": [
       1,
       2,
       3,
       4,
+      5,
       6,
       7,
       9,
@@ -47,7 +48,6 @@
       20
     ],
     "prompt_steps_missing": [
-      5,
       8
     ]
   },
@@ -55,7 +55,7 @@
     {
       "id": "slide-01",
       "type": "deck-slide",
-      "value": "01 / AI AGENT OS | I built the ultimate *AI agent*",
+      "value": "01 / AI AGENT OS | I built the ultimate AI agent operating system.",
       "timestamp": "01:15.5",
       "frame": "frames/frame_000152.jpg",
       "confidence": "high",
@@ -88,7 +88,7 @@
       "value": "05 / PART 02 \u00b7 THE HUB | One box. Every AI.",
       "timestamp": "03:33.5",
       "frame": "frames/frame_000428.jpg",
-      "confidence": "medium",
+      "confidence": "high",
       "evidence": "inspection/slides/slide-05.json",
       "source_type": "visual"
     },
@@ -98,7 +98,7 @@
       "value": "06 / PART 02 \u00b7 AUTO ROUTING | It picks the right AI.",
       "timestamp": "03:35.5",
       "frame": "frames/frame_000432.jpg",
-      "confidence": "high",
+      "confidence": "medium",
       "evidence": "inspection/slides/slide-06.json",
       "source_type": "visual"
     },
@@ -158,14 +158,14 @@
       "value": "14 / PART 06 \u00b7 THE BRAIN | One brain for every AI.",
       "timestamp": "07:57.5",
       "frame": "frames/frame_000956.jpg",
-      "confidence": "medium",
+      "confidence": "high",
       "evidence": "inspection/slides/slide-14.json",
       "source_type": "visual"
     },
     {
       "id": "slide-15",
       "type": "deck-slide",
-      "value": "15 / PART 07 - TOOLS INSIDE | My tools, inside.",
+      "value": "15 / PART 07 \u00b7 TOOLS INSIDE | My tools, inside.",
       "timestamp": "09:19.0",
       "frame": "frames/frame_001119.jpg",
       "confidence": "high",
@@ -178,7 +178,7 @@
       "value": "17 / PART 09 \u00b7 SUBSCRIPTIONS | What am I spending?",
       "timestamp": "10:29.5",
       "frame": "frames/frame_001260.jpg",
-      "confidence": "medium",
+      "confidence": "high",
       "evidence": "inspection/slides/slide-17.json",
       "source_type": "visual"
     },
@@ -188,7 +188,7 @@
       "value": "18 / PART 10 \u00b7 100-DAY CHALLENGE | The 100-Day Challenge.",
       "timestamp": "11:35.0",
       "frame": "frames/frame_001391.jpg",
-      "confidence": "medium",
+      "confidence": "high",
       "evidence": "inspection/slides/slide-18.json",
       "source_type": "visual"
     },
@@ -198,7 +198,7 @@
       "value": "19 / PART 11 \u00b7 DIGITAL PRODUCT SUITE | Build a product, sell it.",
       "timestamp": "14:37.5",
       "frame": "frames/frame_001756.jpg",
-      "confidence": "medium",
+      "confidence": "high",
       "evidence": "inspection/slides/slide-19.json",
       "source_type": "visual"
     },
@@ -228,7 +228,7 @@
       "value": "22 / PART 12 \u00b7 AI THUMBNAIL STUDIO | AI Thumbnail Studio.",
       "timestamp": "17:32.0",
       "frame": "frames/frame_002105.jpg",
-      "confidence": "medium",
+      "confidence": "high",
       "evidence": "inspection/slides/slide-22.json",
       "source_type": "visual"
     },
@@ -258,7 +258,7 @@
       "value": "28 / PART 16 \u00b7 LOGIN | Your Skool email. A code. You're in.",
       "timestamp": "20:35.5",
       "frame": "frames/frame_002472.jpg",
-      "confidence": "medium",
+      "confidence": "high",
       "evidence": "inspection/slides/slide-28.json",
       "source_type": "visual"
     },
@@ -318,7 +318,7 @@
       "value": "34 / PART 18 \u00b7 THE PROMPT | The full prompt.",
       "timestamp": "23:22.5",
       "frame": "frames/frame_002806.jpg",
-      "confidence": "medium",
+      "confidence": "high",
       "evidence": "inspection/slides/slide-34.json",
       "source_type": "visual"
     },
@@ -749,6 +749,110 @@
       "source_type": "visual"
     },
     {
+      "id": "verified-higgsfield",
+      "type": "application-or-ui",
+      "value": "Higgsfield",
+      "note": "Higgsfield - Not connected - AI photos and video.",
+      "timestamp": "04:12.5",
+      "frame": "frames/frame_000506.jpg",
+      "screen_type": "app-ui",
+      "speech_confirmed": false,
+      "confidence": "high",
+      "evidence": "inspection/claim-verification.md",
+      "source_type": "visual+second-reviewer"
+    },
+    {
+      "id": "verified-nano-banana",
+      "type": "application-or-ui",
+      "value": "Nano Banana",
+      "note": "Nano Banana - The Gemini image model. Makes and edits pictures. Uses your Gemini key.",
+      "timestamp": "04:12.5",
+      "frame": "frames/frame_000506.jpg",
+      "screen_type": "app-ui",
+      "speech_confirmed": false,
+      "confidence": "high",
+      "evidence": "inspection/claim-verification.md",
+      "source_type": "visual+second-reviewer"
+    },
+    {
+      "id": "verified-spaceship",
+      "type": "application-or-ui",
+      "value": "Spaceship",
+      "note": "Spaceship - Domains for your sending inboxes.",
+      "timestamp": "04:12.5",
+      "frame": "frames/frame_000506.jpg",
+      "screen_type": "app-ui",
+      "speech_confirmed": false,
+      "confidence": "high",
+      "evidence": "inspection/claim-verification.md",
+      "source_type": "visual+second-reviewer"
+    },
+    {
+      "id": "verified-scaledmail",
+      "type": "application-or-ui",
+      "value": "ScaledMail",
+      "note": "ScaledMail - Inboxes for your outreach.",
+      "timestamp": "04:12.5",
+      "frame": "frames/frame_000506.jpg",
+      "screen_type": "app-ui",
+      "speech_confirmed": false,
+      "confidence": "high",
+      "evidence": "inspection/claim-verification.md",
+      "source_type": "visual+second-reviewer"
+    },
+    {
+      "id": "verified-clay",
+      "type": "application-or-ui",
+      "value": "Clay",
+      "note": "Clay - Finds and enriches leads.",
+      "timestamp": "04:12.5",
+      "frame": "frames/frame_000506.jpg",
+      "screen_type": "app-ui",
+      "speech_confirmed": false,
+      "confidence": "high",
+      "evidence": "inspection/claim-verification.md",
+      "source_type": "visual+second-reviewer"
+    },
+    {
+      "id": "verified-board-view",
+      "type": "application-or-ui",
+      "value": "Board view",
+      "note": "columns Waiting on you / Pending / Running / Done, counters 0/0/0/18 Done/0 Failed",
+      "timestamp": "06:56",
+      "frame": "frames/frame_000833.jpg",
+      "screen_type": "app-ui",
+      "speech_confirmed": false,
+      "confidence": "high",
+      "evidence": "inspection/claim-verification.md",
+      "source_type": "visual+second-reviewer"
+    },
+    {
+      "id": "verified-per-session-spend-cap",
+      "type": "application-or-ui",
+      "value": "Per-session spend cap",
+      "note": "$0.00 counted this session of $10; a step that would go over the cap does not start",
+      "timestamp": "04:30",
+      "frame": "frames/frame_000541.jpg",
+      "screen_type": "app-ui",
+      "speech_confirmed": false,
+      "confidence": "high",
+      "evidence": "inspection/claim-verification.md",
+      "source_type": "visual+second-reviewer"
+    },
+    {
+      "id": "verified-router-fit-scores",
+      "type": "application-or-ui",
+      "value": "Router fit scores",
+      "note": "Grok Bot 35, Claude 100, Gemini 50, Codex 0 - Routed to Claude",
+      "timestamp": "03:18.5",
+      "frame": "frames/frame_000398.jpg",
+      "screen_type": "app-ui",
+      "speech_confirmed": false,
+      "confidence": "high",
+      "evidence": "inspection/claim-verification.md",
+      "source_type": "visual+second-reviewer"
+    },
+    {
       "id": "prompt-role-and-operating-rules",
       "type": "prompt-section",
       "value": "ROLE AND OPERATING RULES",
@@ -788,7 +892,16 @@
       "id": "prompt-step-4-data-model",
       "type": "prompt-section",
       "value": "STEP 4: DATA MODEL",
-      "lines": 11,
+      "lines": 7,
+      "timestamp": "23:14-23:31",
+      "evidence": "inspection/prompt-ordered.json, prompt-verbatim.md",
+      "source_type": "visual"
+    },
+    {
+      "id": "prompt-step-5-design-system-heading-never-captured",
+      "type": "prompt-section",
+      "value": "STEP 5: DESIGN SYSTEM (heading never captured)",
+      "lines": 4,
       "timestamp": "23:14-23:31",
       "evidence": "inspection/prompt-ordered.json, prompt-verbatim.md",
       "source_type": "visual"

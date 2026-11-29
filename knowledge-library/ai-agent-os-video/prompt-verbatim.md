@@ -1,7 +1,7 @@
 # Extracted prompt (verbatim, from the video frames)
 
 Reconstructed from 35 frames captured at 2 FPS between 23:14 and 23:31.
-Steps found: [1, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]. Steps never legible: [5, 8].
+Steps found: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]. Steps never legible: [8].
 Repetitions caused by scrolling back and forth are collapsed; wording is unchanged.
 
 ## ROLE AND OPERATING RULES
@@ -36,6 +36,9 @@ connections (sealed key, last 4 only), engine preferences and routing, tool flag
 events in credits, agents, board tasks, brain notes, challenge enrolments and daily outreach logs, suite projects,
 thumbnail renders and subscriptions.
 Static catalogs (engines, services, tools, categories) live in code as typed registries, not tables.
+
+## STEP 5: DESIGN SYSTEM (heading never captured)
+
 orange for anything waiting on the member, red for errors only. No green anywhere except a small Connected dot. Real
 brand logos for every engine and service, all the same size in the same tile, never redrawn, never recoloured. Self
 hosted fonts, tabular numbers on stats. One signature motion moment, and reduced motion turns it off.
