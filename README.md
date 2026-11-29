@@ -14,6 +14,8 @@ Start here: [`docs/kishore-agent-os/README.md`](docs/kishore-agent-os/README.md)
 | `docs/kishore-agent-os/audit/` | Forensic audit of the existing ecosystem: 9 inventory slices, security audit, integration and architecture gaps, external video-skill assessment | done, evidence-cited |
 | `docs/kishore-agent-os/architecture/` | Runtime adapter contract, agent record, state machine, event model, approval model, SQL schema, API slice, decision log | proposal |
 | `docs/kishore-agent-os/MASTER-PLAN.md` | Phases, exit criteria, definition of done for the first slice | current plan |
+| `docs/kishore-agent-os/HANDOFF.md` | One-document state brief for a collaborator picking this up cold | current |
+| `docs/kishore-agent-os/CHATGPT-PROMPT.md` | The prompt to paste into ChatGPT, plus the branch/channel protocol | current |
 | `knowledge-library/ai-agent-os-video/` | Evidence-backed analysis of the reference product video: 3100 frames at 2 FPS, frame manifest, OCR of every frame, 124 contact sheets, 29 transcribed deck slides, the recovered build prompt, application/agent/workflow inventories, evidence ledger, quality report | done |
 
 ## Relationship to `dotfiles`

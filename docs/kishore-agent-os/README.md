@@ -7,6 +7,8 @@ the Phase 1 contracts, and the plan. No control-plane code exists yet.
 
 | If you want to | Read |
 |---|---|
+| pick this up cold, in one document | [`HANDOFF.md`](HANDOFF.md) |
+| collaborate with ChatGPT | [`CHATGPT-PROMPT.md`](CHATGPT-PROMPT.md) (the prompt to paste) and [`chatgpt/README.md`](chatgpt/README.md) (the channel protocol on branch `collab/chatgpt`) |
 | know what already exists and what is broken | [`audit/integration-gaps.md`](audit/integration-gaps.md), [`audit/architecture-gaps.md`](audit/architecture-gaps.md) |
 | see the evidence behind a claim about this machine | the slice document: [`audit/repository-inventory.md`](audit/repository-inventory.md), [`audit/agent-inventory.md`](audit/agent-inventory.md), [`audit/runtime-inventory.md`](audit/runtime-inventory.md), [`audit/skill-inventory.md`](audit/skill-inventory.md), [`audit/mcp-inventory.md`](audit/mcp-inventory.md), [`audit/application-inventory.md`](audit/application-inventory.md), [`audit/memory-inventory.md`](audit/memory-inventory.md), [`audit/automation-inventory.md`](audit/automation-inventory.md) |
 | understand the security posture before building on it | [`audit/security-audit.md`](audit/security-audit.md) |
@@ -27,6 +29,13 @@ the Phase 1 contracts, and the plan. No control-plane code exists yet.
 | 5 Mission Control UI | not started | |
 | 6 Automation + hardening | not started | |
 | 7 Production readiness | not started | |
+
+## Collaboration channel
+
+Branch `collab/chatgpt` is the written channel with ChatGPT. It reads `HANDOFF.md` and writes only
+inside `chatgpt/` (`INBOX.md`, `DECISIONS.md`, `proposals/NNN-*.md`). Saying "sync it" makes the coding
+agent fetch that branch, merge what it accepts into `main`, answer in `INBOX.md` and push.
+Protocol: [`chatgpt/README.md`](chatgpt/README.md).
 
 ## Ground rules
 
