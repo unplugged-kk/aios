@@ -31,7 +31,6 @@
       2,
       3,
       4,
-      5,
       6,
       7,
       9,
@@ -48,6 +47,7 @@
       20
     ],
     "prompt_steps_missing": [
+      5,
       8
     ]
   },
@@ -898,9 +898,9 @@
       "source_type": "visual"
     },
     {
-      "id": "prompt-step-5-design-system-heading-never-captured",
+      "id": "prompt-unlabelled-section-design-system-heading-illegible-sits-between-step-4-and-step-6",
       "type": "prompt-section",
-      "value": "STEP 5: DESIGN SYSTEM (heading never captured)",
+      "value": "UNLABELLED SECTION: DESIGN SYSTEM (heading illegible; sits between STEP 4 and STEP 6)",
       "lines": 4,
       "timestamp": "23:14-23:31",
       "evidence": "inspection/prompt-ordered.json, prompt-verbatim.md",
@@ -919,7 +919,7 @@
       "id": "prompt-step-7-engines-and-auto-routing",
       "type": "prompt-section",
       "value": "STEP 7: ENGINES AND AUTO ROUTING",
-      "lines": 2,
+      "lines": 4,
       "timestamp": "23:14-23:31",
       "evidence": "inspection/prompt-ordered.json, prompt-verbatim.md",
       "source_type": "visual"
@@ -991,7 +991,7 @@
       "id": "prompt-step-16-approvals-and-settings",
       "type": "prompt-section",
       "value": "STEP 16: APPROVALS AND SETTINGS",
-      "lines": 1,
+      "lines": 3,
       "timestamp": "23:14-23:31",
       "evidence": "inspection/prompt-ordered.json, prompt-verbatim.md",
       "source_type": "visual"

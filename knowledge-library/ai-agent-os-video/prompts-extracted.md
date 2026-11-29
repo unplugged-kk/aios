@@ -45,7 +45,7 @@ same shape a Mission Control "objective" template should take.
 | 2 | PLAN FIRST | read twice, write `PLAN.md` (stack, diagram, data model, design system, screens, security, hosting, milestones) and `SCORECARD.md`, wait for yes | 1 |
 | 3 | STACK | Next.js App Router, React, TypeScript strict, Tailwind with design variables, shadcn + Radix restyled, Zod on the server, Drizzle with SQLite local and Postgres hosted, Vitest, Playwright, ESLint, pnpm, one-command install | 2 |
 | 4 | DATA MODEL | one typed schema file, generated migrations, FKs on, times as numbers; tables listed | 1 |
-| 5 | **heading never captured** | design system: colour rules, real brand logos, self-hosted fonts, tabular numbers, one motion moment, empty-state copy | 4 (fragments) |
+| 5 | **heading illegible** | design system: colour rules, real brand logos, self-hosted fonts, tabular numbers, one motion moment, empty-state copy - the four body lines are recovered, the heading above them is cut off at the panel edge | 4 (fragments) |
 | 6 | THE LOGIN AND THE MEMBER GATE | Skool email only, 6-digit code and one-time link, fast expiry, burn on use | 1 |
 | 7 | ENGINES AND AUTO ROUTING | engine connections, routing with a stated reason | 1 |
 | 8 | **not recovered** | referenced later as "Sealed keys as in step 8", so step 8 is the sealed-key vault | 0 |
@@ -63,12 +63,18 @@ same shape a Mission Control "objective" template should take.
 | 20 | THE BUILD LOOP | loop after milestones: QA every screen at desktop/phone, light/dark, member/admin; numbered P0/P1/P2 defect list; fix highest first; rerun gates; revert a fix that fails twice; one engine edits the tree at a time; scorecard must improve | 4 |
 | - | ACCEPTANCE CRITERIA | one command starts it with fake data; sign-in, churn removal, all four engines streaming with a reason, key last-4 only, agents live in Bot City and Board, brain read/write, every tool on its own page, suite/challenge/studio/subscriptions consistent, nothing sends or spends without approval, 8 gates pass, attack suite passes, both themes clean, scorecard honest | 6 |
 
-Recovered: 19 of 20 steps are at least partially present. Step 5's heading never appears on screen, but
-four lines of it are visible - they are moved into their own section in `prompt-verbatim.md` because the
-scroll jumped past the heading. Step 8 is identifiable only from step 17's reference to "Sealed keys as in
-step 8", which makes it the sealed-key vault.
+Recovered: 18 of 20 step headings are legible. Two are not: **step 5**, whose heading is cut off at the
+panel edge with only glyph tops visible, and **step 8**, which is identifiable only from step 17's reference
+to "Sealed keys as in step 8" (so it is the sealed-key vault). Step 5's four body lines are recovered and
+sit in their own clearly-labelled section in `prompt-verbatim.md`.
 
-### 1.2b Step 5 fragment - verbatim
+A caution worth keeping: a second vision pass (`claude-sonnet-5-5`) *invented* the heading
+"STEP 5: DESIGN SYSTEM" on `frames/frame_002805.jpg`. That string appears in no OCR of any of the 3100
+frames, and a targeted independent re-read of that frame returned "STEP 3: STACK / STEP 4: DATA MODEL" plus
+"A third STEP heading is cut off at the bottom edge - only glyph tops visible, illegible". The section is
+therefore labelled by its content, not by a heading nobody read.
+
+### 1.2b Unlabelled design-system fragment (step 5 body) - verbatim
 
 ```
 orange for anything waiting on the member, red for errors only. No green anywhere except a small Connected dot. Real
@@ -173,11 +179,12 @@ observability level a run record should carry.
 Every deck slide was transcribed twice: first with `deepseek/deepseek-flash`, then independently with
 `anthropic/claude-sonnet-5-5` after the user re-authenticated anthropic. Both passes are kept -
 `inspection/slides/` is the promoted primary (sonnet), `inspection/slides-deepseek/` is the first pass.
-Disagreement was 1 of 29 headings and 7 of 29 card lists, and in every case the second pass read strictly
-more of the same pixels: the full title ("I built the ultimate AI agent operating system."), numbered card
+Disagreement was 1 of 29 headings and 7 of 29 card lists; in every case but one the second pass read
+strictly more of the same pixels: the full title ("I built the ultimate AI agent operating system."), numbered card
 prefixes ("1 - Paste it once"), card labels instead of bare numbers ("22,000 YOUTUBE SUBSCRIBERS",
 "$5,500 PAID BY GOOGLE"), slide 34's five cards (PLAN / ENGINES / VAULT / BRAIN / LOOP) and slide 35's four
-steps (Enter your email / Get a code / Log in / Auto updates). No claim in this library was contradicted;
-the second pass added detail and corrected two first-pass errors (slide 1's truncated heading, slide 34's
-empty card list). The prompt-window pass was **not** re-run, so the recovered prompt still comes from the
+steps (Enter your email / Get a code / Log in / Auto updates). No slide claim was contradicted; the second pass added
+detail and corrected two first-pass errors (slide 1's truncated heading, slide 34's empty card list). The
+one exception is the prompt pass, where the second model invented a heading - see section 1.2 - which is why
+every heading claim in this library is now checked against the OCR index before it ships. The prompt-window pass was **not** re-run, so the recovered prompt still comes from the
 first (deepseek) pass plus the OCR cross-check.

@@ -44,7 +44,7 @@
       ]
     },
     {
-      "heading": "STEP 5: DESIGN SYSTEM (heading never captured)",
+      "heading": "UNLABELLED SECTION: DESIGN SYSTEM (heading illegible; sits between STEP 4 and STEP 6)",
       "lines": [
         "orange for anything waiting on the member, red for errors only. No green anywhere except a small Connected dot. Real",
         "brand logos for every engine and service, all the same size in the same tile, never redrawn, never recoloured. Self",
@@ -73,7 +73,9 @@
       "heading": "STEP 7: ENGINES AND AUTO ROUTING",
       "lines": [
         "Four engines in a typed catalog: Grok Bot, Claude, Gemini, Codex, with room to add more. Each has its real logo, what",
-        "and tool reads from the vault, so a key is pasted once."
+        "and tool reads from the vault, so a key is pasted once.",
+        "it is best at in plain words and a connect recipe. One adapter interface, so every engine streams the same way.",
+        "in logs or errors, and are wiped when a member leaves. Test each key on save with a clear pass or fail. Every engine"
       ]
     },
     {
@@ -142,7 +144,9 @@
     {
       "heading": "STEP 16: APPROVALS AND SETTINGS",
       "lines": [
-        "Anything that would send, post, publish or spend stops in Approvals with the exact draft: edit, approve or reject."
+        "Anything that would send, post, publish or spend stops in Approvals with the exact draft: edit, approve or reject.",
+        "Nothing goes out without a yes. Big actions need a server side confirm code that expires, so a replayed request does",
+        "out everywhere."
       ]
     },
     {
@@ -206,7 +210,6 @@
     2,
     3,
     4,
-    5,
     6,
     7,
     9,
@@ -223,9 +226,14 @@
     20
   ],
   "steps_missing": [
+    5,
     8
   ],
-  "windows_used": 35,
-  "lines_total": 95,
+  "windows_used": 70,
+  "source_dirs": [
+    "inspection/prompt",
+    "inspection/prompt-verify"
+  ],
+  "lines_total": 99,
   "note": "Lines are exactly as transcribed from frames; duplicated scroll views are collapsed. Missing steps were never legible in the captured frames at 2 FPS."
 }

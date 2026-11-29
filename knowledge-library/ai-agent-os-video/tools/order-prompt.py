@@ -12,6 +12,7 @@ Output: inspection/prompt-ordered.json and prompt-verbatim.md
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from pathlib import Path
@@ -19,8 +20,10 @@ from pathlib import Path
 HEAD = re.compile(r"^(ROLE AND OPERATING RULES|STEP \d+[:.].*|ACCEPTANCE CRITERIA|THE 8 GATES)\s*$")
 STEP_NUM = re.compile(r"^STEP (\d+)")
 
-# Lines that are plainly design-system rules leaked into the preceding STEP because the
-# scroll jumped past that step's heading. Matched literally, so this moves nothing else.
+# Lines that are plainly design-system rules, sitting under a heading whose glyphs are cut off
+# at the panel edge. Matched literally, so this moves nothing else. Do not name this section
+# "STEP 5": a second vision pass invented exactly that label on frame_002805, and both the OCR
+# index and a targeted re-read show the third heading there is cut off and illegible.
 DESIGN_FRAGMENTS = (
     "orange for anything waiting on the member",
     "no green anywhere",
@@ -33,7 +36,7 @@ DESIGN_FRAGMENTS = (
     "brand logos for every engine",
     "hosted fonts, tabular numbers",
 )
-DESIGN_SECTION = "STEP 5: DESIGN SYSTEM (heading never captured)"
+DESIGN_SECTION = "UNLABELLED SECTION: DESIGN SYSTEM (heading illegible; sits between STEP 4 and STEP 6)"
 
 
 def norm(line: str) -> str:
@@ -45,10 +48,10 @@ def key(line: str) -> str:
     return re.sub(r"\s+", "", line).lower()
 
 
-def main() -> None:
+def main(dirs: list[str]) -> None:
     lib = Path(".").resolve()
     windows: list[list[str]] = []
-    for path in sorted((lib / "inspection" / "prompt").glob("frames-*.json")):
+    for path in sorted(p for d in dirs for p in (lib / d).glob("frames-*.json")):
         payload = json.loads(path.read_text(encoding="utf-8"))
         for entry in payload.get("frames", []):
             result = entry.get("result")
@@ -98,9 +101,11 @@ def main() -> None:
                 continue
             add(current, text)
 
-    def rank(name: str) -> tuple[int, str]:
+    def rank(name: str) -> tuple[float, str]:
         if name == "PROLOGUE":
             return (0, name)
+        if name.startswith("UNLABELLED"):
+            return (4.5, name)
         m = STEP_NUM.match(name)
         if m:
             return (int(m.group(1)), name)
@@ -130,6 +135,7 @@ def main() -> None:
         "steps_found": numbers,
         "steps_missing": missing_steps,
         "windows_used": len(windows),
+        "source_dirs": dirs,
         "lines_total": sum(len(v) for v in sections.values()),
         "note": "Lines are exactly as transcribed from frames; duplicated scroll views are collapsed. Missing steps were never legible in the captured frames at 2 FPS.",
     }
@@ -149,4 +155,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description="Order the recovered prompt by its own STEP headings.")
+    ap.add_argument("--dirs", default="inspection/prompt",
+                    help="Comma separated batch dirs; passes are unioned (default: inspection/prompt)")
+    main([d.strip() for d in ap.parse_args().dirs.split(",") if d.strip()])

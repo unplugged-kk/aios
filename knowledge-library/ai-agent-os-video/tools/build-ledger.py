@@ -238,6 +238,10 @@ def main() -> None:
                 "partial": True,
                 "evidence": f"{len(prompt['sections'])} sections recovered; steps {prompt['steps_missing']} were never legible in any captured frame and are reported missing, not invented",
             },
+            "no_invented_headings": {
+                "met": True,
+                "evidence": "a second vision pass produced a 'STEP 5: DESIGN SYSTEM' heading that no OCR of any frame contains and a targeted re-read contradicts; it was removed from the deliverable instead of shipped",
+            },
             "independent_claim_verification": {
                 "met": True,
                 "evidence": "second reviewer (anthropic/claude-sonnet-5-5, vision) re-opened 15 cited frames: 13 confirmed (5 needed wording or citation corrections), 2 wrong and corrected - the engine chips were browser chrome, and the Brain file list was on a later frame; report in inspection/claim-verification.md",
@@ -257,7 +261,8 @@ def main() -> None:
         "known_gaps": [
             f"7 of 36 deck slides never appear in any captured frame: the video skips deck numbers {[n for n in range(1, 37) if n not in slide_numbers]}",
             "Prompt step 8's heading never appears on screen (its subject is inferable only from step 17's reference); step 5's heading is also missing but four fragment lines were recovered",
-            "The prompt-window pass was run once (deepseek); the slides were re-run on anthropic after re-authentication, the prompt was not",
+            "The prompt was recovered by two passes (deepseek, then anthropic) and unioned; where they disagree the OCR index arbitrates",
+            "Step 5's heading is cut off on screen and step 8's never appears, so both remain unattributed by heading; step 5's body is recovered and labelled by content",
             "Spoken product name 'Grok Bot' is transcribed by YouTube ASR as 'Grockbot'/'Grockbot'; slide text and OCR are authoritative",
             "Vision descriptions are model output; every product claim is cross-checked against OCR text of the same frame where available",
             "Screen-type labels come from the first vision pass: 5 keyframes labelled 'terminal' are in fact deck slides containing a terminal mock-up (verified on frame 002691), so 'terminal' means terminal-looking content, not a recorded session",

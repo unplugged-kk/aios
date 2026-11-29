@@ -94,7 +94,9 @@ pass and the deck cards, with the OCR line recorded as a cross-check, never as t
 - A talking head is on screen for long stretches; those frames carry no product information and are
   counted as `talking-head` or as slide frames with an inset presenter.
 - Between-keyframe content: a 0.5 s window can miss a screen shown for under half a second. Two
-  prompt steps (5 and 8) fell into that gap and are marked missing.
+  prompt step headings (5 and 8) are not legible in any frame - step 5's is cut off at the panel edge
+  although four of its body lines are recovered, and step 8 appears only as a forward reference from
+  step 17. Both are reported as missing rather than guessed; see `prompts-extracted.md` section 1.
 - The narration is auto-captioned; product names in speech are frequently garbled ("Grockbot",
   "Higsfield" for Higgsfield, "Ampify" for Apify, "Fable" for the Fable model). Slide text and OCR
   are authoritative for names.

@@ -101,6 +101,7 @@ def main() -> None:
     ap.add_argument("--model", default="deepseek/deepseek-flash")
     ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--reuse", action="store_true", help="Re-stitch from existing batch files, no vision calls")
+    ap.add_argument("--out-dir", default="inspection/prompt", help="Batch output directory")
     args = ap.parse_args()
     reuse = args.reuse
 
@@ -118,7 +119,7 @@ def main() -> None:
         for fr in manifest["frames"] if lo <= fr["timestamp_seconds"] <= hi
     ]
 
-    out_dir = lib / "inspection" / "prompt"
+    out_dir = lib / args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     batches = [picked[i:i + args.batch_size] for i in range(0, len(picked), args.batch_size)]
     print(f"{len(picked)} frames in {len(batches)} batches ({args.start}-{args.end})", flush=True)
