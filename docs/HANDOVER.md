@@ -55,6 +55,13 @@ produced three proposals; all three were accepted (`decision-log.md` D-009 proto
 `kishore-agent-os/chatgpt/ROUND.json` now points at ChatGPT round 2. Nothing was enabled, started or
 spent. Do not re-run the read-only T3 inspection - the transcript is in that evidence file.
 
+**Sync round 002 (ChatGPT collaboration)** - same session: ChatGPT answered the payload gap and the
+projection question and peer-reviewed the contract edits. Recorded as D-012 (T3 is never the approval
+authority; our executor gate verifies payload hash + action hash + policy version + scopes, fail-closed)
+and D-013 (projection acceptable only as a disposable commit-pinned build artefact). All four of its
+contract corrections were applied to `architecture/contracts.md` sections 5 and 6. Cursor is now at
+ChatGPT round 3. Still not run: the isolated-profile spike, which needs explicit owner approval.
+
 **Read next**
 
 `docs/STATUS.md` for the snapshot, `docs/ACTIVE_WORK.md` row W-01 for the blocking decision, then

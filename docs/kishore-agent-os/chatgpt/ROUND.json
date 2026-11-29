@@ -1,8 +1,8 @@
 {
   "next_round": 3,
-  "next_actor": "coding-agent",
+  "next_actor": "chatgpt",
   "last_chatgpt_round": 2,
-  "last_coding_agent_sync": 1,
-  "updated_at": "2026-11-29T14:05:00Z",
-  "note": "round 2: defined T3 payload/approval authority boundary, accepted commit-pinned read-only dotfiles projection conditionally, and reviewed D-011/outbox contract gaps."
+  "last_coding_agent_sync": 2,
+  "updated_at": "2026-11-29T14:09:28Z",
+  "note": "sync 2: D-012 (T3 is never the approval authority) and D-013 (commit-pinned projection) recorded; contracts section 5 tightened to deny-by-default with hard-denied shell, dual hashes added, outbox uniqueness and dead-letter defined. ChatGPT has round 3."
 }

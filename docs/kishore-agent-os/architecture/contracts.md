@@ -137,32 +137,46 @@ create unique index on events (run_id, seq, type);
 ```
 
 - UI stream: SSE from the API, replayable from `seq` (no websocket needed for one user).
-- Durability: the event is committed with the state change, then published; a crash between the two
-  loses nothing because the publisher re-scans `published_at is null`.
+- The event row and its outbox row are inserted in **one transaction** with the state change, so there
+  is no window in which a state change exists unpublished or an outbox row exists without its event.
+- Claiming work: `update outbox set status='leased', lease_owner=$1, lease_expires_at=now()+interval '60 seconds'
+  where id in (select id from outbox where status='pending' and available_at<=now() order by id for update skip locked limit $2)`.
+- Failure is retried with exponential backoff by raising `attempt_count` and `available_at`. After
+  `max_attempts` (default 8) the row becomes `dead`, which is terminal and surfaces in
+  `GET /api/health`; `dead` is not silently retried and not deleted.
+- Consumers must be idempotent on `(run_id, seq)`, because delivery is at-least-once.
 - Event vocabulary is closed; adapters map their native output onto it. Unknown native output becomes
   `run.log` with the raw line preserved.
 
 ## 5. Permission and approval model
 
-| Class | Examples | Default |
+No class is allowed by default. Every row below requires an explicit allow-list entry that names the
+executable identity and its structured argument constraints; anything unmatched falls through to
+`approval required`, and anything unclassifiable is hard-denied (D-011, corrected per round 002).
+
+| Class | Examples | Rule |
 |---|---|---|
-| read | file read, search, git log | allow |
-| write-in-worktree | edit, commit | allow inside the run's worktree only |
-| network-read | web fetch, API GET | allow, logged |
-| send/post/publish | email, social post, PR, deploy | **approval required**, payload attached |
+| read | file read, search, git log | allow only for classified read-only operations whose executable identity and argument constraints are allow-listed |
+| write-in-worktree | edit, commit | default deny; allow only for allow-listed executables acting inside the run's own worktree; any write outside it requires approval |
+| network-read | web fetch, API GET | default deny; allow only when destination and executable are both allow-listed; any unlisted egress requires approval |
+| send/post/publish | email, social post, PR, deploy | **approval required**, exact payload artefact attached |
 | spend | paid API call above ceiling, purchase | **approval required**, amount attached |
-| infra | terraform apply, kubectl apply, migrations on a live DB | **approval required**, plan diff attached |
-| secret access | reading a stored credential | deny by default; per-run scoped grant only |
+| infra | terraform apply, kubectl apply, migrations against a non-disposable database | **approval required**, plan diff attached |
+| secret access | reading a stored credential | **hard deny in the first slice**; only a separately designed scoped-secret broker path may grant access, and never as an implicit per-run bypass |
 
 Policy model (D-011): a declarative policy document, versioned with the run, evaluated in this order -
 **hard deny** (credential reads, privilege escalation, destructive operations outside the run worktree,
-policy or config tampering, unclassifiable command), **require approval** (shell interpreter execution,
-writes outside the worktree, unlisted network egress, git push or PR creation, send/post/publish, spend
-above ceiling, infrastructure apply, migration against a non-disposable database), **allow** (read-only
-and explicitly approved executables within the worktree and limits), **default deny**. Rules carry `id`,
-`version`, `action_class`, `effect`, resolved executable identity, structured argument constraints (never
-a string prefix), cwd and write scope, network destinations, resource ceilings, required approval kind and
-rationale. Shell interpreters are denied in the first slice unless converted to a structured action.
+policy or config tampering, unclassifiable command), **require approval** (writes outside the worktree,
+unlisted network egress, git push or PR creation, send/post/publish, spend above ceiling, infrastructure
+apply, migration against a non-disposable database), **allow** (only allow-listed executables with
+structured argument constraints inside the worktree and within limits), **default deny**. Rules carry
+`id`, `version`, `action_class`, `effect`, resolved executable identity, structured argument constraints
+(never a string prefix), cwd and write scope, network destinations, resource ceilings, required approval
+kind and rationale.
+
+**Shell interpreters are hard-denied in the first slice.** Not require-approval, not approvable: an
+arbitrary shell string is not a reviewable action, so the only path is to convert it into a structured
+action that the policy can classify. D-011 is the stricter of the two earlier wordings and wins.
 An approval binds a canonical action envelope
 `{policy_version, executable_identity, argv, cwd, write_scope, network_scope, env_key_names,
 payload_artifact_sha256, resource_limits}`, hashed with a pinned canonicalisation version and re-checked
@@ -175,19 +189,32 @@ create table approvals (
   id uuid primary key,
   run_id uuid not null references runs(id),
   task_id uuid not null references tasks(id),
-  kind text not null,                  -- send | post | publish | deploy | spend | infra
-  payload jsonb not null,              -- the exact outbound content or diff
-  payload_hash text not null,          -- proves the approved thing is the sent thing
+  kind text not null,                        -- send | post | publish | deploy | spend | infra
+  action_class text not null,                -- matches policy action_class
+  payload jsonb not null,                    -- the exact outbound content or diff as shown to the human
+  payload_artifact_id uuid references artifacts(id),  -- immutable copy of the same bytes
+  payload_hash text not null,                -- proves the payload is what the human approved
+  action_envelope jsonb not null,            -- executable identity, argv, cwd, scopes, env key names, limits
+  action_hash text not null,                 -- proves the action; separate from payload_hash on purpose
   canonicalization_version text not null default 'v1',
+  policy_version text not null,              -- distinct from the canonicalisation version
+  rule_id text not null,                     -- the policy rule that produced this decision
+  decision_reason text,                      -- why the policy asked, in words the UI can show
+  external_correlation jsonb,                -- e.g. T3 command_hash, never an authority
   requested_at timestamptz not null default now(),
+  expires_at timestamptz,                    -- an approval may not outlive its run or policy
   decided_at timestamptz,
-  decision text,                       -- approved | rejected | expired
+  decision text,                             -- approved | rejected | expired | invalidated
   decided_by text,
   note text
 );
 ```
 
-The hash is what makes this a real control: an approval cannot be reused for a different payload.
+Two hashes, on purpose: `payload_hash` proves the bytes the human saw, `action_hash` proves the
+executable identity, argv, cwd, scopes, environment key names and resource limits. An approval is valid
+only while both match, the `policy_version` still holds, and `expires_at` has not passed. Before acting,
+the executor reloads the payload artifact, recomputes both hashes, revalidates the scopes and versions,
+and fails closed on any mismatch or missing correlation (D-012).
 
 ## 6. Persistence schema (first cut)
 
@@ -235,15 +262,17 @@ create table run_steps (
 
 create table outbox (
   id bigserial primary key,
-  event_id bigint not null references events(id),
-  status text not null default 'pending',   -- pending | leased | done | failed
+  event_id bigint not null unique references events(id),  -- one delivery row per event, enforced
+  status text not null default 'pending',   -- pending | leased | done | dead
   attempt_count int not null default 0,
   available_at timestamptz not null default now(),
   lease_owner text,
   lease_expires_at timestamptz,
+  last_error text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+create index on outbox (status, available_at);
 
 create table artifacts (
   id uuid primary key,

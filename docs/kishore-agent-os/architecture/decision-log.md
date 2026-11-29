@@ -240,3 +240,48 @@ are appended to the audit log with run id, rule id, policy version, reason and a
 `t3 policy` surface is noted as a possible source of enforcement later, not as the record of truth.
 
 **Revisit trigger.** A shell-free execution model lands, or T3's policy surface proves strictly stronger.
+
+## D-012 - T3 is never the approval authority; the executor gate is ours
+
+**Context.** Round 002 proposal 001, answering the payload gap opened in sync 1: `layout_command_approvals`
+stores only `project_id | kind | command_hash | approved_at`, with no payload column and no FK to a run.
+
+**Decision.** Kishore Agent OS owns the immutable payload artefact, its own approval row, the canonical
+action envelope and the pre-execution gate. A T3 `command_hash` is a secondary correlation check, never
+the record of what the human saw, and a T3 "approved" state alone must never authorise an irreversible
+side effect. Before acting, the executor reloads the payload artefact, recomputes `payload_hash` and
+`action_hash`, verifies `policy_version`, `canonicalization_version` and the target scopes, cross-checks
+the T3 correlation if present, and fails closed on any mismatch, missing correlation or expired approval.
+If T3 can execute an irreversible action without passing that gate, the action class is disabled in T3 or
+T3 is disqualified for it.
+
+**Rejected.** Treating T3 as the approval system of record; treating `command_hash` as equivalent to a
+payload hash; letting an approval outlive its run or policy version (`expires_at` exists for this).
+
+**Consequence.** `contracts.md` section 5 carries `payload_hash` and `action_hash` separately, plus
+`policy_version`, `rule_id`, `decision_reason`, `external_correlation` and `expires_at`; section 5's class
+table now allows nothing by default, and shell interpreters are hard-denied in the first slice.
+
+**Revisit trigger.** T3 gains a tested, documented contract that immutably references the exact
+human-visible payload, binds it to run and action identity, and enforces it immediately before execution.
+
+## D-013 - A dotfiles-to-T3 definition projection is acceptable only as a disposable, commit-pinned build artefact
+
+**Context.** Round 002 proposal 002, answering Q6 of the T3 spike: `--base-dir` implies T3 reads
+definitions from its own data directory, which would be a second copy of what `dotfiles` owns (D-001).
+
+**Decision.** A generated projection is not a second source of truth **if and only if** all of these hold:
+generated from a specific `dotfiles` commit SHA; every projected record keeps source path, commit SHA and
+content digest; one-way only (T3 edits never flow back, T3-side edits are discarded); regenerated
+atomically so a failed generation leaves the previous complete projection intact; no hand-maintained or
+T3-only definitions for managed agents, skills, MCP or prompts; every run records the projection revision
+it used; and a test shows T3 consumes it without mutating it and that regeneration is deterministic.
+
+**Rejected.** Editing definitions in T3; a projection without a commit pin; treating "T3 reads from its
+own directory" as automatic proof of failure.
+
+**Consequence.** The registry becomes a generated artefact with provenance fields, not a database of
+records the agent maintains. If T3 requires hand-maintained definitions or mutates the only authoritative
+copy, Q6 fails and the projection path is abandoned.
+
+**Revisit trigger.** The projection test fails, or T3 accepts external definition paths directly.

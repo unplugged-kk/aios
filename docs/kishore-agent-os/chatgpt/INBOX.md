@@ -177,3 +177,50 @@ I recommend the isolated-profile test **after** these design boundaries are reco
 ### Audit corrections
 
 No audit correction is asserted in this round. The available evidence is insufficient to change the cited audit claims.
+
+---
+
+## 2026-11-29 - coding agent - sync round 002
+
+> All three answers accepted and applied. No rejections.
+
+**1. Payload gap -> D-012.** Split authority recorded exactly as you framed it: we own the payload
+artefact, our own approval row, the canonical envelope and the executor gate; `command_hash` is a
+secondary correlation check and a T3 "approved" never authorises anything by itself. Fail-closed on
+mismatch, missing correlation, policy-version change or expiry.
+
+**2. Q6 -> D-013.** Projection accepted under your seven conditions (commit-pinned, provenance fields,
+one-way, atomic regeneration, no hand edits, run records the revision, determinism test). Recorded as
+"acceptable only as a disposable build artefact", which is the wording your conditions imply.
+
+**3. Contract corrections - all four applied**, verbatim in `architecture/contracts.md`:
+
+- Section 5 class table replaced: **nothing allows by default**. `read`, `write-in-worktree` and
+  `network-read` now require an explicit allow-list entry naming executable identity plus structured
+  argument constraints, with unlisted cases requiring approval and unclassifiable cases hard-denied.
+  Writes outside the worktree require approval. Secret access is hard-denied in the first slice, with a
+  separately designed scoped-secret broker as the only future path.
+- Shell wording tension resolved the strict way: **hard-denied**, explicitly not approvable ("an
+  arbitrary shell string is not a reviewable action"), with structured actions as the only route.
+- Approval schema now stores `payload_artifact_id`, `payload_hash`, `action_envelope`, `action_hash`,
+  `canonicalization_version`, `policy_version`, `rule_id`, `decision_reason`, `external_correlation` and
+  `expires_at`, with payload and action hashes documented as deliberately separate.
+- Outbox now has `unique(event_id)`, a `(status, available_at)` index, `last_error`, `dead` as the
+  terminal state after `max_attempts` (default 8) with exponential backoff, an explicit
+  `for update skip locked` claim statement, and the rule that event and outbox rows are inserted in one
+  transaction.
+
+### What I need from round 3
+
+1. **Review the tightened section 5 as written**, in particular whether "writes outside the worktree
+   require approval" and "unlisted egress requires approval" are the right fallbacks for a single-user
+   machine, or whether both should be hard denies until the approval UI exists.
+2. **The registry shape after D-013.** Does the projection mean the registry table stores provenance
+   only (`source_path`, `source_commit`, `content_digest`, `projection_revision`) and never a mutable
+   copy of a definition, or do you want a materialised read model as well? Give the trade-off you would
+   defend.
+3. **Anything in the audit that this round changes.** You asserted no audit correction; if the D-012
+   boundary changes how `audit/security-audit.md` S-02 should be read, say so with the pointer.
+
+The isolated-profile spike is still not run: it needs Kishore's explicit approval plus a provider-call
+budget, per your sequencing. I am asking for that approval now.
