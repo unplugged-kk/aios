@@ -154,6 +154,20 @@ create unique index on events (run_id, seq, type);
 | infra | terraform apply, kubectl apply, migrations on a live DB | **approval required**, plan diff attached |
 | secret access | reading a stored credential | deny by default; per-run scoped grant only |
 
+Policy model (D-011): a declarative policy document, versioned with the run, evaluated in this order -
+**hard deny** (credential reads, privilege escalation, destructive operations outside the run worktree,
+policy or config tampering, unclassifiable command), **require approval** (shell interpreter execution,
+writes outside the worktree, unlisted network egress, git push or PR creation, send/post/publish, spend
+above ceiling, infrastructure apply, migration against a non-disposable database), **allow** (read-only
+and explicitly approved executables within the worktree and limits), **default deny**. Rules carry `id`,
+`version`, `action_class`, `effect`, resolved executable identity, structured argument constraints (never
+a string prefix), cwd and write scope, network destinations, resource ceilings, required approval kind and
+rationale. Shell interpreters are denied in the first slice unless converted to a structured action.
+An approval binds a canonical action envelope
+`{policy_version, executable_identity, argv, cwd, write_scope, network_scope, env_key_names,
+payload_artifact_sha256, resource_limits}`, hashed with a pinned canonicalisation version and re-checked
+immediately before execution.
+
 Approval record:
 
 ```sql
@@ -164,6 +178,7 @@ create table approvals (
   kind text not null,                  -- send | post | publish | deploy | spend | infra
   payload jsonb not null,              -- the exact outbound content or diff
   payload_hash text not null,          -- proves the approved thing is the sent thing
+  canonicalization_version text not null default 'v1',
   requested_at timestamptz not null default now(),
   decided_at timestamptz,
   decision text,                       -- approved | rejected | expired
@@ -216,6 +231,18 @@ create table run_steps (
   detail text,
   started_at timestamptz not null default now(),
   ended_at timestamptz
+);
+
+create table outbox (
+  id bigserial primary key,
+  event_id bigint not null references events(id),
+  status text not null default 'pending',   -- pending | leased | done | failed
+  attempt_count int not null default 0,
+  available_at timestamptz not null default now(),
+  lease_owner text,
+  lease_expires_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create table artifacts (

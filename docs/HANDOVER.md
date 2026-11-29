@@ -48,6 +48,13 @@ verified; the bundle landed in `4afdf66e17b9e48a588e7ef316e79f9db53cad4b`, pushe
   compatibility (36 tests pin it).
 - Do not install the upstream video skill (D-007); only its scene-detection idea is worth porting.
 
+**Sync round 001 (ChatGPT collaboration)** - same session, after the bundle landed: ChatGPT's round 1
+produced three proposals; all three were accepted (`decision-log.md` D-009 protocol, D-010, D-011);
+`contracts.md` sections 5 and 6 were updated from them; the read-only T3 evidence was recorded in
+`kishore-agent-os/architecture/t3-spike-evidence.md`; the cursor in
+`kishore-agent-os/chatgpt/ROUND.json` now points at ChatGPT round 2. Nothing was enabled, started or
+spent. Do not re-run the read-only T3 inspection - the transcript is in that evidence file.
+
 **Read next**
 
 `docs/STATUS.md` for the snapshot, `docs/ACTIVE_WORK.md` row W-01 for the blocking decision, then

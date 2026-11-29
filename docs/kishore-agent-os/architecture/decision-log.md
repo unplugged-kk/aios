@@ -163,3 +163,80 @@ valid either way, and they are the parts this project actually adds.
 
 **Revisit trigger.** Spike outcome. If T3 passes, this project's own service shrinks to a registry +
 knowledge API; if it fails, Phase 2 stands as written.
+
+## D-009 sync round 001 - protocol accepted, read-only evidence recorded, verdict still open
+
+**Accepted from ChatGPT:** proposal 001 (the evidence-gated spike protocol), including its decision rule
+that a partial pass is not a pass and its prohibition on toggling Labs in the live `~/.t3` profile.
+
+**Run this session (read-only):** `t3 --version`, `t3 --help`, `t3 workflow --help`,
+`t3 workflow start --help`, `t3 workflow list`, `t3 serve --help`, `t3 policy --help`,
+`lsof -nP -iTCP:3773`, `du -sh ~/.t3`, and `PRAGMA table_info` / `index_list` / `foreign_key_list` on
+`orchestration_v2_events`, `orchestration_v2_effect_outbox`, `orchestration_command_receipts` and
+`layout_command_approvals`. Full transcript and answers:
+[`t3-spike-evidence.md`](t3-spike-evidence.md).
+
+**What the read-only pass settled**
+
+| Question | Answer |
+|---|---|
+| Q1 durability structure | yes in shape: per-run monotonic `sequence`, `run_id`, `node_id`, `payload_json`, `occurred_at`, `run_sequence` index; restart behaviour not demonstrated |
+| Q1 isolation | yes: `--base-dir` / `T3CODE_HOME` runs against a throwaway profile, so the test never touches live data |
+| Q2 provider coverage | not demonstrated |
+| Q3 questions/approvals | yes in shape (`questions`, `signal`, `withdraw`, timeout), and approvals are `command_hash`-bound; the table stores no payload and has no FK to a run |
+| Q4 API and auth | yes: HTTP + WebSocket server, pairing tokens, "local auth control plane for headless deployments"; no versioned published API reference found |
+| Q5 storage/retention/licence | partial: 999 MB single SQLite store, no export or retention command found, licence not read |
+| Q6 definitions from dotfiles | not demonstrated; `--base-dir` suggests a T3-owned copy |
+
+**Consequence for the contracts.** T3 can hold the durable run, the ordered event log with entries we
+can subscribe to, the outbox, the idempotency receipts and a hash-bound approval. It cannot hold the
+approval *payload*. So even on a pass, Kishore Agent OS keeps: the approval payload artefact and its own
+approval row (cross-checked against `command_hash`), the registry read-through, the knowledge index, the
+cost ledger and the UI.
+
+**Still open, needs owner approval:** one isolated-profile run under `--base-dir /tmp/t3-spike`, which
+would close Q1 (restart), Q2 (provider coverage), Q3 (payload tamper) and Q6 (definition loading).
+Nothing was enabled or started in the live profile.
+
+## D-010 - Phase 2 slice uses a fake runtime for lifecycle and `pi` as the first real adapter
+
+**Context.** Round 001 proposal 002; the audit's finding that 4 of 9 providers failed inside one session
+(D-004); `pi -p` is the one adapter verified working.
+
+**Decision.** If D-009 fails, Phase 2 is built exactly as proposal 002 states: tables `tasks`, `runs`,
+`run_steps`, `events`, `approvals`, `artifacts`, `outbox`; `pi` is the single production adapter; every
+lifecycle path is tested against a deterministic fake runtime; a real `pi -p` smoke test runs only when
+the provider health probe reports ready. API, migrations, task creation, plan persistence and event
+replay must work with **no** provider credentials present.
+
+**Rejected.** (a) Making the service start depend on a provider probe - the audit proves that fails.
+(b) Two adapters in the first slice - doubles the contract surface before the state machine is proven.
+(c) Copying credentials into Postgres - rejected in proposal 002 and by `security-audit.md`.
+
+**Consequence.** `contracts.md` section 6 gains an explicit `outbox` table; approvals gain a
+`canonicalization_version` column.
+
+**Revisit trigger.** D-009 passes with an acceptable API and payload story.
+
+## D-011 - Approvals are deny-first, policy-versioned, and bound to a canonical action envelope
+
+**Context.** Round 001 proposal 003; `security-audit.md` S-02 shows the current machine's only guard is
+literal prefix matching, which `rm -fr` walks past.
+
+**Decision.** Adopt proposal 003's evaluation order: hard deny, then require-approval, then allow, then
+default deny. Rules are declarative and versioned with the run, carry `id`, `version`, `action_class`,
+`effect`, resolved executable identity, structured argument constraints (never a string prefix),
+working-directory and write scope, network destination constraints, resource ceilings, required approval
+kind and rationale. Shell interpreters are denied outright in the first slice unless the command is
+converted into a structured action. Approvals bind a canonical action envelope
+`{policy_version, executable_identity, argv, cwd, write_scope, network_scope, env_key_names,
+payload_artifact_sha256, resource_limits}`, hashed with a pinned canonicalisation version and re-checked
+immediately before execution.
+
+**Rejected.** Making a general-purpose shell parser the security boundary.
+
+**Consequence.** `contracts.md` section 5 is replaced by this model; the policy decision and approval
+are appended to the audit log with run id, rule id, policy version, reason and artefact hash. T3's own
+`t3 policy` surface is noted as a possible source of enforcement later, not as the record of truth.
+
+**Revisit trigger.** A shell-free execution model lands, or T3's policy surface proves strictly stronger.

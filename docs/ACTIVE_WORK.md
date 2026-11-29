@@ -6,9 +6,9 @@ git was read and the product was not. Snapshot facts live in `STATUS.md`.
 | id | workstream | status | owner | next action |
 |---|---|---|---|---|
 | DOC-01 | documentation bundle + collaboration channel | done, pushed | coding agent | keep current each session; advance `collab/chatgpt` on every sync |
-| W-01 | T3 Code spike (D-009) - build vs integrate | **open, blocks W-02** | ChatGPT round 1, coding agent merges | answer the six D-009 questions with a command or a schema read |
-| W-02 | Phase 2 first slice | blocked by W-01 | coding agent | after W-01: one adapter, tables, exit criteria, cut list |
-| W-04 | approval policy language | open | both | propose rule format + evaluation order for shell/publish/spend/infra/secret |
+| W-01 | T3 Code spike (D-009) - build vs integrate | **open - read-only evidence in, isolated run needs owner approval** | coding agent | request approval for the isolated `--base-dir /tmp/t3-spike` run; ChatGPT answers the payload-gap and Q6 questions in round 2 |
+| W-02 | Phase 2 first slice | **decided (D-010), blocked by W-01** | coding agent | after W-01's verdict: implement D-010 as written |
+| W-04 | approval policy language | **decided (D-011)**; transcription pending | both | transcribe D-011's policy into the run-scoped policy document and its tests |
 | W-05 | event vocabulary | open | both | propose the closed event list and payload fields for UI, SSE replay, outbox |
 | W-07 | security controls S-01, S-02 | open, high | both | design the compensating controls; currently repo-wide trust + unattended shell |
 | VK-01 | `dotfiles` video-knowledge 2 FPS mode | implemented, **uncommitted** | Kishore decides | commit as two changes or discard; tests already pass (36) |
@@ -28,9 +28,12 @@ digest and advancing the cursor. Verified 2026-11-29.
 Objective: decide whether T3 Code owns durable runs or we write the Go control plane. Evidence:
 `t3 --help`, `t3 workflow --help`, `~/.t3/userdata/statev2.sqlite` tables (`orchestration_v2_events`,
 `orchestration_v2_effect_outbox`, `orchestration_command_receipts`, `layout_command_approvals`); server
-listening on `127.0.0.1:3773`; workflows off behind a Labs flag. Decision so far: none - the decision
-log records it as provisional (D-009) with six questions. Next action: answer those six. Verified
-2026-11-29 (files and CLI only, no workflow was started).
+listening on `127.0.0.1:3773`; workflows off behind a Labs flag. Decision so far: provisional (D-009), now with read-only answers in
+`kishore-agent-os/architecture/t3-spike-evidence.md` - isolation via `--base-dir` works, events carry a
+per-run sequence, approvals are `command_hash`-bound with no payload column, `t3 serve` is an
+HTTP/WebSocket server with pairing auth, no published API contract, 999 MB SQLite store, definition
+loading unproven. Next action: owner approval for one isolated-profile run that closes Q1, Q2, Q3, Q6.
+Verified 2026-11-29 (read-only commands only; no workflow started, nothing toggled).
 
 ## W-02 - Phase 2 first slice
 

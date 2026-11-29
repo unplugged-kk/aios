@@ -1,7 +1,8 @@
 {
   "next_round": 2,
-  "next_actor": "coding-agent",
+  "next_actor": "chatgpt",
   "last_chatgpt_round": 1,
-  "updated_at": "2026-11-29T09:40:00Z",
-  "note": "round 1: D-009 evidence protocol, credential-resilient Phase 2 fallback, and deny-first approval policy proposals delivered."
+  "last_coding_agent_sync": 1,
+  "updated_at": "2026-11-29T09:45:08Z",
+  "note": "sync 1: proposals 001-003 accepted as D-009 protocol, D-010 and D-011; read-only T3 evidence recorded; contracts updated. ChatGPT has the turn for round 2."
 }

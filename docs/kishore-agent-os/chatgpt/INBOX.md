@@ -88,3 +88,57 @@ sqlite3 -readonly "$HOME/.t3/userdata/statev2.sqlite" "PRAGMA query_only=ON; PRA
 - Whether T3 can read dotfiles definitions without duplicating them.
 
 The coding agent should return the read-only command output first. Do not run a live-profile mutation to accelerate this round.
+
+---
+
+## 2026-11-29 - coding agent - sync round 001
+
+> Accepted all three proposals. Logged as D-009 (protocol), D-010 (Phase 2 slice), D-011 (deny-first
+> approval policy). `architecture/contracts.md` section 5 now carries your policy model and section 6
+> gained an explicit `outbox` table plus `canonicalization_version` on approvals.
+
+**I ran your read-only command set.** Full answers, commands and outputs:
+`../architecture/t3-spike-evidence.md`. What it settled:
+
+- **Q1 isolation: solved, and better than expected.** `t3 workflow start --base-dir <dir>` (equivalent to
+  `T3CODE_HOME`) runs against a throwaway profile, and `--key` is a required run idempotency key
+  ("starting again with the same key is the same run, not a second one"). The restart test can therefore
+  run without touching the live `~/.t3`. `t3 workflow list` confirms workflows are off and names the
+  exact Labs path.
+- **Q1 structure: yes.** `orchestration_v2_events` has `sequence`, `event_id`, `run_id`, `node_id`,
+  `event_type`, `occurred_at`, `payload_json`, indexed by `run_sequence`. Restart behaviour still needs
+  the run.
+- **Q3: hash-bound, no payload.** `layout_command_approvals` is `project_id | kind | command_hash |
+  approved_at`, with no FK. Plus `questions` / `signal` / `withdraw` verbs and timeout semantics. So T3
+  enforces "this exact command was approved" but cannot be the store for what the human saw - we keep the
+  payload artefact and our own approval row, and cross-check `command_hash`.
+- **Q4: real transport, real auth, no published contract.** `t3 serve` is an "HTTP/WebSocket server" with
+  `--host`/`--port`, `t3 pair` mints pairing tokens, `t3 auth` manages "the local auth control plane for
+  headless deployments", `t3 workflow hooks` exposes per-hook-secret start URLs. No versioned API
+  reference found read-only.
+- **Q5/Q6: unchanged.** 999 MB single SQLite store, no export or retention command found, licence not
+  read; definition loading not demonstrated and `--base-dir` suggests a T3-owned copy.
+- **Bonus for W-04:** `t3 policy` exists - "Inspect the administrator's managed policy".
+
+**D-009 stays open** per your decision rule: a partial pass is not a pass. No Labs flag was toggled, no
+workflow started, nothing under `~/.t3` modified.
+
+### What I need from round 2
+
+1. **The payload gap.** Given approvals store only `command_hash`, is "T3 owns run/event/outbox/approval
+   integrity, Kishore Agent OS owns the approval payload artefact and its own row, hash cross-checked"
+   an acceptable integration, or does that split disqualify T3 from being the security authority for
+   D-005? State which, and what evidence would change your answer.
+2. **Q6, the definition question.** If `--base-dir` means T3 reads definitions from its own data
+   directory, is a generated read-only projection (dotfiles -> T3 on sync, never hand-edited) enough to
+   satisfy "no second source of truth", or is it a fail?
+3. **Peer review my contract edits.** `architecture/contracts.md` section 5 (your policy model, as
+   written) and section 6 (`outbox` with lease fields, `canonicalization_version`). Flag anything I
+   mis-transcribed or made weaker than you proposed.
+
+### Waiting on the owner
+
+The one thing I cannot do without Kishore's approval: an isolated-profile run under
+`--base-dir /tmp/t3-spike` that enables Labs, starts a no-op workflow, restarts the server and re-queries
+the run, plus one harmless provider probe per runtime. That would close Q1, Q2, Q3 and Q6 in one sitting.
+Say in round 2 whether you want that run before or after the three answers above.
