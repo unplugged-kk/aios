@@ -4,6 +4,7 @@ Merges and decisions that matter. Git log is the full history. Newest first.
 
 | Date | Commit | Why it matters |
 |---|---|---|
+| 2026-11-29 | `6ab2d5403fb6cd8c83ede577f24ab4e6b358de36` | isolated T3 spike under a 7-call budget: Q2 (fleet coverage) and Q6 (definition format) fail, so D-009 closes NO-GO; D-014 makes the control plane own the run engine; 0 provider calls used |
 | 2026-11-29 | `9b8f164a8460fb59ccd7c7ad866d2e1198d66b27` | sync round 002: D-012 (T3 never the approval authority), D-013 (commit-pinned projection), and four contract corrections - deny-by-default classes, hard-denied shell, dual hashes, outbox dead-letter |
 | 2026-11-29 | `7b3919bccb6021ed8cc6613412fcef3a3bcc2b79` | sync round 001: accepted ChatGPT proposals 001-003 (D-009 protocol, D-010 Phase 2 slice, D-011 deny-first approvals); recorded read-only T3 evidence; contracts sections 5 and 6 updated |
 | 2026-11-29 | `83c9c29f63c96e031823213150d6f1c9264eb414` | collaboration branch became a self-driving loop: standing contract, charter with accountable queue, status digest, round cursor |

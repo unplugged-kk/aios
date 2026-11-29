@@ -14,6 +14,7 @@ rewrites both lines rather than chasing its own SHA.
 | Branch | `main` |
 | HEAD when verified | `83c9c29f63c96e031823213150d6f1c9264eb414` |
 | Commit that landed this bundle | `4afdf66e17b9e48a588e7ef316e79f9db53cad4b` |
+| Commit of the T3 spike verdict | `6ab2d5403fb6cd8c83ede577f24ab4e6b358de36` |
 | Commit of sync round 002 | `9b8f164a8460fb59ccd7c7ad866d2e1198d66b27` |
 | Commit of sync round 001 | `7b3919bccb6021ed8cc6613412fcef3a3bcc2b79` |
 | Upstream | `origin/main`, 0 ahead / 0 behind at verification |
@@ -58,10 +59,10 @@ the commands in `../README.md`.
 
 ## Known unknowns
 
-- Whether T3 Code `workflow` survives a restart with step history, drives this machine's runtimes,
-  and enforces a changed payload against a stored approval: not checked. Requires an owner-approved
-  isolated run (`--base-dir /tmp/t3-spike`); read-only answers are in
-  `kishore-agent-os/architecture/t3-spike-evidence.md`.
+- T3 Code: resolved negatively 2026-11-29. It drives only its own Claude/Codex provider instances
+  (Q2) and its workflow definitions are T3-owned files in an undocumented format (Q6), so the restart
+  and tamper tests were unrunnable. Verdict and evidence:
+  `kishore-agent-os/architecture/t3-spike-run.md`; decisions D-009 closure and D-014.
 - Whether the 5 MCP servers in `dotfiles/mcp/servers.json` start: not checked. They were never
   launched during the audit.
 - Whether `claude --print`, `codex exec`, `opencode run`, `cursor agent -p` enforce a workdir or tool
