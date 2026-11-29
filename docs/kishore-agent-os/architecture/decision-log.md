@@ -110,3 +110,56 @@ great and hides state.
 ever built, reads the same run events.
 
 **Rejected.** Copying the delight surface before the operating surface exists.
+
+## D-009 - Evaluate T3 Code as the durable workflow engine before writing a Go control plane
+
+**Context.** Post-audit finding: `t3` v0.1.13 is installed (`~/.local/bin/t3`, plus the T3 Code (Beta)
+desktop app) and **running right now** on `127.0.0.1:3773`, with a 999 MB data directory and a state
+store at `~/.t3/userdata/statev2.sqlite` (27 MB). Its own CLI exposes:
+
+- `t3 workflow start|list|show|resume|cancel|signal|withdraw|questions|hooks|store` - "durable workflow
+  runs", pause/wait for a human answer, resume a failed step, cancel, webhook entry points, persistent
+  store between runs;
+- `t3 thread start|send|show|list` - conversational sessions over provider CLIs;
+- `t3 project add|remove|rename`, `t3 pair`, `t3 auth`, `t3 environment`, `t3 browser`, `t3 up`
+  (remote access via Tailscale), `t3 serve`.
+
+Its schema already contains `orchestration_v2_events`, `orchestration_v2_effect_outbox`,
+`orchestration_command_receipts`, `layout_command_approvals`, `auth_sessions`, and an FTS message
+search - i.e. events + transactional outbox + idempotency receipts + approvals, which is the same
+shape proposed in `contracts.md` sections 4-5. Settings carry `providerModelPreferences`,
+`defaultModelSelection` and `fallbackModelSelection`.
+
+Workflows are currently **off** (`t3 workflow list` -> "Workflows are off on this server", a Labs
+flag: `workflowsEnabled` in `userdata/settings.json`). The dotfiles repo already declares the intent:
+`scripts/install-t3.sh:4-7` calls T3 "the control plane for the agent CLIs this repo already installs".
+
+**Decision (provisional).** Do not start the Go service until a timeboxed T3 spike answers the
+questions below. If the spike passes, the plan changes to: T3 owns durable runs, questions and
+events; Kishore Agent OS becomes (a) a registry + knowledge/UI layer over `dotfiles` and this
+project's stores, and (b) a thin adapter that submits runs to T3's API. If the spike fails on
+durability, provider coverage or data ownership, Phase 2 proceeds as written.
+
+**Spike questions (each answerable without mutating user data):**
+
+1. Does `workflowsEnabled: true` provide durable runs that survive a server restart, with step-level
+   history and a queryable event stream? (Read the schema and run one throwaway workflow.)
+2. Can it launch this machine's real providers - `pi`, `claude --print`, `codex exec` - or only its
+   own provider set? Which of the audit's 7 runtimes does it actually drive here?
+3. Are questions/approvals a first-class record with the payload attached, or only a UI pause?
+4. Is there a documented HTTP/WebSocket API with an auth model we can call from a web app, or is the
+   CLI the only surface? (`t3 pair`, `t3 auth`, the 127.0.0.1:3773 server suggest yes.)
+5. Where does run history live and can we read it without a T3 license/deployment constraint? Is
+   999 MB of `~/.t3` acceptable, and what is the retention policy?
+6. Does it read agent definitions from our paths, or would it need the dotfiles registry duplicated?
+
+**Rejected for now.** (a) Assuming T3 is good enough without the spike - it is a Beta app whose
+workflow feature is behind a Labs flag. (b) Ignoring it - the brief explicitly allows an existing
+foundation to replace the proposed Go/Next stack, and this is the only candidate that exists.
+
+**Consequence.** `MASTER-PLAN.md` Phase 2 is gated on this spike. Nothing else in Phase 2 changes:
+the domain model (task/run/step/approval/usage), the permission model and the evidence rules stay
+valid either way, and they are the parts this project actually adds.
+
+**Revisit trigger.** Spike outcome. If T3 passes, this project's own service shrinks to a registry +
+knowledge API; if it fails, Phase 2 stands as written.

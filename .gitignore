@@ -12,6 +12,6 @@ knowledge-library/*/tools/ocr
 .DS_Store
 
 # Tool caches and bulky intermediate derivations (regenerable by tools/)
-graft/
+/graft/
 knowledge-library/*/frame-states.json
 knowledge-library/*/ocr-keyframes.json

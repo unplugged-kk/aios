@@ -30,7 +30,13 @@ product in `../../knowledge-library/ai-agent-os-video/`.
   approval model, SQL schema, first API slice.
 - `architecture/decision-log.md`: the decisions and the alternatives rejected with reasons.
 
-## Phase 2 - control plane core (next)
+## Phase 2 - control plane core (next, gated on one spike)
+
+**Gate before any code:** the T3 Code spike in `architecture/decision-log.md` D-009. T3 v0.1.13 is
+installed, running on `127.0.0.1:3773`, and already provides durable workflow runs, questions,
+cancel/resume, webhooks and an events + outbox + receipts schema. Answer its six questions first; if
+it passes, this project's own service shrinks to a registry + knowledge API that submits runs to T3.
+The steps below are the plan of record if the spike fails.
 
 Scope: one Go binary, Postgres, no UI beyond a health page.
 

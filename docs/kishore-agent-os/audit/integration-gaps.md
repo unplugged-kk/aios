@@ -99,3 +99,34 @@ commandcode/gpt-6.1-terra). Two of my four first-attempt audit subagents died on
 3. Treat provider auth as first-class state with a health check, because half the fleet was dead
    on the audit date.
 4. Make the runtime adapter contract tolerant of "installed, configured, not usable".
+
+## 7. Findings from the completed audit slices that belong in the same list
+
+These arrived with the slice close-outs and are recorded here so one document owns "configured, not
+operational". Each points at the slice that carries the proof.
+
+| Finding | Why it matters | Evidence |
+|---|---|---|
+| The Pi runtime has **no MCP servers configured at all**: `pi mcp list` -> "No MCP servers configured", while claude, commandcode, cursor, opencode, codex, kimchi and grok each carry 5+ | the runtime that owns the orchestration extensions cannot call graft, codegraph, claude-mem or headroom | `audit/mcp-inventory.md`; command run 2026-11-29 |
+| Codex's MCP config has drifted outside the drift checker: 11 `[mcp_servers.*]` tables vs 5 in the manifest, `codegraph` missing, 7 unmanaged extras | the manifest is not the whole truth on that host, and `scripts/agents:36-49` never looks there | `audit/mcp-inventory.md` |
+| `~/.codex/config.toml` holds a literal `AGENTKEY_API_KEY`, which the repo's own rule forbids in the manifest (`scripts/agents:31`) | a credential in a config file outside the repo, outside the repo's scanner | `audit/mcp-inventory.md`, `audit/security-audit.md` |
+| The intended orchestrator is not runnable: `~/.local/bin/hermes` execs `~/.hermes/hermes-agent/.hermes/bin/hermes`, which does not exist | the role the video's architecture assigns to the team runner has no binary | `audit/application-inventory.md` |
+| `FIRSTMATE_HOME` points at `~/git/personal/firstmate`, which does not exist; the clone is at `/Users/kishore/git/firstmate` | the `fm` alias is dead and `scripts/update-tools.sh` silently skips firstmate | `audit/automation-inventory.md` |
+| Two hook scripts the committed Claude settings call (`herdr-agent-state.sh`, `helpers/graft-hooks.cjs`) are not tracked in the repo | a repo rewrite loses unmanaged state that hooks depend on | `audit/automation-inventory.md` |
+| `~/.claude/settings.json` on disk is not the repo copy (`agents doctor` WARN) | a rebuild clobbers plugin, hook and permission settings | `audit/skill-inventory.md` |
+| The installed hub copy of `skills/video-knowledge` is behind the working tree (this session's 2 FPS work is not synced) | users of the skill get the old sampler until `scripts/sync-skills.sh` runs | `git status` in `dotfiles`; `diff -rq skills/video-knowledge ~/.agents/skills/video-knowledge` |
+| **T3 Code v0.1.13 is installed and running** (`127.0.0.1:3773`, `~/.t3` 999 MB) and already hosts a durable workflow + approval + event model, behind a Labs flag | the control plane this project intends to build partially exists; a build-vs-integrate decision is required first | `t3 --help`, `t3 workflow --help`, `~/.t3/userdata/statev2.sqlite` tables; see `architecture/decision-log.md` D-009 |
+| 336 of 645 installed skills are locally authored and outside any pin; 116 have no textual trace in 620 MB of session logs | the registry has to state provenance and usage, not just presence | `audit/skill-inventory.md` sections 2 and 5 |
+
+## 8. Two live security exposures, independent of this project
+
+Both are inherited from the current machine state and are already listed in `security-audit.md`; they
+are repeated here because they are the conditions this new software must not amplify.
+
+1. **S-01, high:** `~/.pi/agent/trust.json` is `{"/Users/kishore/git": true}` and
+   `~/.commandcode/trusted-hooks.json` has the same parent entry - any repo cloned under `~/git`
+   runs its hooks unprompted with full user authority.
+2. **S-02, high:** unattended shell is the default (`opencode.jsonc` allows `shell:*`, `claude`
+   `acceptEdits` + `skipDangerousModePermissionPrompt`, `home.nix:57,59` aliases bound to
+   `--dangerously-skip-permissions` / `--full-auto`), guarded only by literal string prefixes
+   (`"rm -rf *"`, `"sudo *"`) that `rm -fr` and `/bin/rm` both pass.
