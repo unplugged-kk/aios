@@ -14,6 +14,7 @@ rewrites both lines rather than chasing its own SHA.
 | Branch | `main` |
 | HEAD when verified | `83c9c29f63c96e031823213150d6f1c9264eb414` |
 | Commit that landed this bundle | `4afdf66e17b9e48a588e7ef316e79f9db53cad4b` |
+| Commit of sync round 002 | `9b8f164a8460fb59ccd7c7ad866d2e1198d66b27` |
 | Commit of sync round 001 | `7b3919bccb6021ed8cc6613412fcef3a3bcc2b79` |
 | Upstream | `origin/main`, 0 ahead / 0 behind at verification |
 | Working tree | clean |
