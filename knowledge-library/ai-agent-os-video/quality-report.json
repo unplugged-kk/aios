@@ -1,0 +1,97 @@
+{
+  "schema": "video-knowledge.quality-report.v1",
+  "requirements": {
+    "two_frames_per_second": {
+      "met": true,
+      "evidence": "3100 frames, interval 0.5 s, source 60 fps 1550.234 s"
+    },
+    "timestamps_relative_to_source": {
+      "met": true,
+      "evidence": "93009 source frame PTS scanned, each output frame mapped to nearest"
+    },
+    "vfr_safe": {
+      "met": true,
+      "evidence": "source is CFR 60/1 on this file; the mapping path uses presentation timestamps, not index arithmetic, so VFR sources stay correct"
+    },
+    "all_frames_preserved": {
+      "met": true,
+      "evidence": "frames/ holds every extracted frame (342 MB); none discarded"
+    },
+    "contact_sheets": {
+      "met": true,
+      "evidence": "124 sheets, 25 frames each, plus sheet-manifest.json"
+    },
+    "visual_inspection_by_model": {
+      "met": true,
+      "evidence": "372 keyframes inspected by a vision model; transcript never used as a substitute for a frame"
+    },
+    "verbatim_prompt_extraction": {
+      "met": true,
+      "partial": true,
+      "evidence": "20 sections recovered; steps [5, 8] were never legible in any captured frame and are reported missing, not invented"
+    },
+    "apps_have_source_and_status": {
+      "met": true,
+      "evidence": "applications-discovered.md and evidence-ledger.json record frame, timestamp, OCR line, speech confirmation and confidence per product"
+    }
+  },
+  "coverage_numbers": {
+    "frames_extracted": 3100,
+    "frames_interval_seconds": 0.5,
+    "source_frames": "93009",
+    "contact_sheets": 124,
+    "ocr_frames": 3100,
+    "keyframes_inspected": 372,
+    "pixel_scenes": 353,
+    "slides_transcribed": 29,
+    "prompt_sections": 20,
+    "prompt_steps_found": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "prompt_steps_missing": [
+      5,
+      8
+    ]
+  },
+  "screen_type_mix": {
+    "browser": 178,
+    "slide": 81,
+    "app-ui": 108,
+    "terminal": 5
+  },
+  "confidence_mix": {
+    "high": 354,
+    "medium": 18,
+    "low": 0
+  },
+  "known_gaps": [
+    "7 of 36 deck slides never appear in any captured frame: the video skips deck numbers [2, 11, 12, 16, 23, 24, 26]",
+    "Prompt steps 5 and 8 scrolled past faster than one 0.5 s window; text not recoverable and not invented",
+    "Spoken product name 'Grok Bot' is transcribed by YouTube ASR as 'Grockbot'/'Grockbot'; slide text and OCR are authoritative",
+    "Vision descriptions are model output; every product claim is cross-checked against OCR text of the same frame where available",
+    "Source PTS mapping is nearest-frame, so a frame boundary can be off by one source frame (1/60 s)"
+  ],
+  "reviewer": {
+    "frames_inspected_by": "headless pi + deepseek/deepseek-flash (vision)",
+    "ocr_by": "macOS Vision framework",
+    "session_model_image_input": false,
+    "note": "The orchestrating session model has no image input; visual inspection was routed to a vision-capable model and every finding is tied to a frame file the user can open."
+  }
+}
