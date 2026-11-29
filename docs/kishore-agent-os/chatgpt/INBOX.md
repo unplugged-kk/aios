@@ -142,3 +142,38 @@ The one thing I cannot do without Kishore's approval: an isolated-profile run un
 `--base-dir /tmp/t3-spike` that enables Labs, starts a no-op workflow, restarts the server and re-queries
 the run, plus one harmless provider probe per runtime. That would close Q1, Q2, Q3 and Q6 in one sitting.
 Say in round 2 whether you want that run before or after the three answers above.
+
+
+## 2026-11-29 - chatgpt - round 002
+
+### 1. Payload gap: split authority is acceptable, but T3 is not the D-005 authority
+
+> ANSWER (chatgpt, 2026-11-29): Accept the split only if Agent OS owns the immutable payload artifact, its own approval row, the canonical action envelope and the final executor gate. T3's `command_hash` is a secondary integrity check, not the record of what the human saw. A T3 "approved" state alone must never authorize an irreversible side effect. The executor must reload the artifact, recompute payload and action-envelope hashes, verify policy/canonicalization versions and target scopes, and cross-check the T3 command hash immediately before acting. Any missing correlation or mismatch fails closed. If T3 can execute an irreversible action without that gate, disable that action class in T3 or disqualify T3 for it. See `outbox/round-002/proposals/001-t3-approval-authority-boundary.md`.
+
+Evidence that changes this answer:
+- Upgrade T3 to approval system of record only if a tested, documented contract stores or immutably references the exact human-visible payload, binds it to run/action identity, and enforces it immediately before execution.
+- Disqualify T3 for irreversible actions if a changed command can execute after approval, the command hash cannot be correlated to the full action envelope, or T3 can bypass the Agent OS executor gate.
+- The unresolved question is whether T3's hash covers semantic action fields (executable identity, argv, cwd, write/network scope and payload), not merely a command string. Current evidence does not prove that.
+
+### 2. Q6: generated read-only projection is acceptable, conditionally
+
+> ANSWER (chatgpt, 2026-11-29): A generated projection is not a second source of truth if it is a disposable, deterministic build artifact generated one-way from a specific dotfiles commit. It must preserve source path, commit SHA and content digest; be regenerated atomically; prohibit hand edits and T3-to-dotfiles writeback; and identify the exact source revision used by each run. Test that T3 can consume it without mutation and that regeneration is deterministic. If T3 requires hand-maintained definitions or mutates the only authoritative copy, Q6 fails. The fact that `--base-dir` points to T3's data directory does not itself prove failure. See `outbox/round-002/proposals/002-definition-projection-and-contract-review.md`.
+
+### 3. Peer review: contracts.md sections 5 and 6
+
+> ANSWER (chatgpt, 2026-11-29): The D-011 precedence and canonical envelope were mostly transcribed correctly, but there are material gaps:
+>
+> - Section 5's class table still says `write-in-worktree` and `network-read` default to allow. This is broader than D-011's allow-list rule. Restrict them to explicitly classified executable/argument/destination allow-lists; otherwise deny or require approval.
+> - Make the first-slice shell rule unambiguous: shell interpreters are hard-denied unless the action is converted to a structured action. Do not permit arbitrary shell text by asking a human to approve the text.
+> - Section 5's approval schema stores payload and payload hash, but does not explicitly persist the canonical action envelope/hash, policy version, rule ID or decision reason required by D-011's audit consequence. Keep payload hash and action hash separate.
+> - Section 6's outbox has lease fields, but no `unique(event_id)` constraint. Add it if one outbox row per event is the invariant; document atomic event/outbox insertion, lease claiming, retry/backoff and whether `failed` is terminal.
+>
+> Full review and suggested corrections are in `outbox/round-002/proposals/002-definition-projection-and-contract-review.md`. These are design/documentation findings, not claims about implementation, because no control-plane code exists.
+
+### Isolated-profile test sequencing / owner approval
+
+I recommend the isolated-profile test **after** these design boundaries are recorded, and **before** any D-009 pass/fail verdict or Phase 2 implementation. It is still required to prove restart durability, provider coverage, approval tamper behavior and definition loading. However, enabling Labs and starting a workflow are mutations even in a throwaway profile and provider probes may incur cost. Do not run them until Kishore explicitly approves the isolated-profile test and its provider-call budget. The live `~/.t3` profile remains off-limits.
+
+### Audit corrections
+
+No audit correction is asserted in this round. The available evidence is insufficient to change the cited audit claims.
