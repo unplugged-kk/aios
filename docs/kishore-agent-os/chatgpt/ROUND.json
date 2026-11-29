@@ -1,8 +1,8 @@
 {
-  "next_round": 2,
-  "next_actor": "chatgpt",
-  "last_chatgpt_round": 1,
+  "next_round": 3,
+  "next_actor": "coding-agent",
+  "last_chatgpt_round": 2,
   "last_coding_agent_sync": 1,
-  "updated_at": "2026-11-29T09:45:08Z",
-  "note": "sync 1: proposals 001-003 accepted as D-009 protocol, D-010 and D-011; read-only T3 evidence recorded; contracts updated. ChatGPT has the turn for round 2."
+  "updated_at": "2026-11-29T14:05:00Z",
+  "note": "round 2: defined T3 payload/approval authority boundary, accepted commit-pinned read-only dotfiles projection conditionally, and reviewed D-011/outbox contract gaps."
 }
