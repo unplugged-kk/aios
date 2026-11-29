@@ -7,8 +7,9 @@ redo, what to read next.
 
 ## 2026-11-29 - documentation bundle, collaboration channel, video analysis verification
 
-**Branch / commit:** `main` at `83c9c29f63c96e031823213150d6f1c9264eb414` (pushed to `origin/main`);
-`collab/chatgpt` at the same SHA (pushed). Working tree clean at time of writing.
+**Branch / commit:** `main` at `83c9c29f63c96e031823213150d6f1c9264eb414` when the session's work was
+verified; the bundle landed in `4afdf66e17b9e48a588e7ef316e79f9db53cad4b`, pushed to `origin/main`;
+`collab/chatgpt` advanced to the same SHA. Working tree clean at time of writing.
 
 **What this session did**
 

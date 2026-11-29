@@ -3,12 +3,17 @@
 Last verified: 2026-11-29, by the coding agent, in this session. If another doc disagrees about where
 we are, this file wins.
 
+Convention: this file records the HEAD that was true when it was written, plus the commit that landed
+the update. A doc commit necessarily moves HEAD after the fact, so the next session re-verifies and
+rewrites both lines rather than chasing its own SHA.
+
 ## Repository
 
 | | |
 |---|---|
 | Branch | `main` |
-| HEAD | `83c9c29f63c96e031823213150d6f1c9264eb414` |
+| HEAD when verified | `83c9c29f63c96e031823213150d6f1c9264eb414` |
+| Commit that landed this bundle | `4afdf66e17b9e48a588e7ef316e79f9db53cad4b` |
 | Upstream | `origin/main`, 0 ahead / 0 behind at verification |
 | Working tree | clean |
 | Collaboration branch | `collab/chatgpt` at the same SHA |
