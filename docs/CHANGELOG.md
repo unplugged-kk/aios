@@ -4,6 +4,7 @@ Merges and decisions that matter. Git log is the full history. Newest first.
 
 | Date | Commit | Why it matters |
 |---|---|---|
+| 2026-11-29 | `7b3919bccb6021ed8cc6613412fcef3a3bcc2b79` | sync round 001: accepted ChatGPT proposals 001-003 (D-009 protocol, D-010 Phase 2 slice, D-011 deny-first approvals); recorded read-only T3 evidence; contracts sections 5 and 6 updated |
 | 2026-11-29 | `83c9c29f63c96e031823213150d6f1c9264eb414` | collaboration branch became a self-driving loop: standing contract, charter with accountable queue, status digest, round cursor |
 | 2026-11-29 | `347194a9d751d1399d0a2a55253749355dd953da` | created `collab/chatgpt` channel plus `HANDOFF.md`; chat and repo no longer exchange pasted summaries |
 | 2026-11-29 | `aa7ceb7b209cc052091291a6236ec3b750c8aa82` | removed a prompt heading a second vision pass invented; every heading claim now checks the OCR index |

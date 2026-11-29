@@ -14,6 +14,7 @@ rewrites both lines rather than chasing its own SHA.
 | Branch | `main` |
 | HEAD when verified | `83c9c29f63c96e031823213150d6f1c9264eb414` |
 | Commit that landed this bundle | `4afdf66e17b9e48a588e7ef316e79f9db53cad4b` |
+| Commit of sync round 001 | `7b3919bccb6021ed8cc6613412fcef3a3bcc2b79` |
 | Upstream | `origin/main`, 0 ahead / 0 behind at verification |
 | Working tree | clean |
 | Collaboration branch | `collab/chatgpt` at the same SHA |
@@ -26,7 +27,7 @@ rewrites both lines rather than chasing its own SHA.
 |---|---|---|
 | 0 audit | done | `kishore-agent-os/audit/` - 12 documents, evidence-cited |
 | 1 contracts | proposal, reviewed once | `kishore-agent-os/architecture/contracts.md`, `decision-log.md` |
-| 2 control plane core | not started, gated on D-009 (T3 spike) | `kishore-agent-os/MASTER-PLAN.md` |
+| 2 control plane core | not started, gated on D-009; the slice itself is decided (D-010) | `kishore-agent-os/MASTER-PLAN.md`, `decision-log.md` |
 | 3-7 | not started | same |
 
 Code in this repo: documentation and analysis only. No Go service, no Next.js app, no SQL, no tests of
@@ -56,8 +57,10 @@ the commands in `../README.md`.
 
 ## Known unknowns
 
-- Whether T3 Code `workflow` works with `workflowsEnabled: true` on this machine: not checked.
-  Command: `t3 workflow start --help` then a throwaway workflow.
+- Whether T3 Code `workflow` survives a restart with step history, drives this machine's runtimes,
+  and enforces a changed payload against a stored approval: not checked. Requires an owner-approved
+  isolated run (`--base-dir /tmp/t3-spike`); read-only answers are in
+  `kishore-agent-os/architecture/t3-spike-evidence.md`.
 - Whether the 5 MCP servers in `dotfiles/mcp/servers.json` start: not checked. They were never
   launched during the audit.
 - Whether `claude --print`, `codex exec`, `opencode run`, `cursor agent -p` enforce a workdir or tool
