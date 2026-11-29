@@ -14,21 +14,20 @@ I need four things from you, in this order:
 
 1. **D-009, the T3 Code spike.** T3 v0.1.13 is installed and running on this machine
    (`127.0.0.1:3773`, `~/.t3` at 999 MB) and already provides durable workflow runs, questions,
-   cancel/resume, webhooks, and a state schema with `orchestration_v2_events`,
-   `orchestration_v2_effect_outbox`, `orchestration_command_receipts` and `layout_command_approvals`.
+   cancel/resume, webhooks, and a state schema with
+   `orchestration_v2_events`, `orchestration_v2_effect_outbox`,
+   `orchestration_command_receipts` and `layout_command_approvals`.
    Workflows are currently off behind a Labs flag. The six questions to answer are in
-   `../architecture/decision-log.md` under D-009. For each: answer, or state the exact command whose
-   output would answer it. Do not guess at T3 behaviour.
+   `../architecture/decision-log.md` under D-009. For each: answer, or state the exact command whose output answers it. Do not guess at T3 behaviour.
 
 2. **A Phase 2 first slice** that survives dead credentials. The audit found that 4 of 9 providers
    failed during one session (anthropic OAuth expired then recovered, google/opencode/xai 401,
-   commandcode refused `gpt-6.1-terra` with 403 MODEL_NOT_IN_PLAN, openai-codex refuses some model
-   ids on a ChatGPT account). File it as `proposals/001-phase-2-slice.md`: which single adapter,
+   commandcode refused `gpt-6.1-terra` with 403 MODEL_NOT_IN_PLAN, openai-codex refuses some
+   model ids on a ChatGPT account). File it as `proposals/001-phase-2-slice.md`: which single adapter,
    which tables from `../architecture/contracts.md` section 6, which exit criteria, what to cut.
 
 3. **Anything in the audit you think is wrong.** Pointer required. The audit is evidence-cited and
-   has already been corrected twice by review; a third correction is welcome, an unsupported opinion
-   is not.
+   has already been corrected twice by review; a third correction is welcome, an unsupported opinion is not.
 
 4. **What is missing from the requirements.** The brief asked for 12 components (contracts, registry,
    adapters, task engine, memory, discovery, prompt registry, events, approvals, persistence, UI,
@@ -37,3 +36,55 @@ I need four things from you, in this order:
 
 House rules for this channel are in `README.md`. Short version: write only under `chatgpt/`, append
 rather than rewrite, cite everything, invent nothing, plain dashes.
+
+
+
+## 2026-11-29 - chatgpt - round 001
+
+### D-009: six questions and exact evidence commands
+
+I cannot execute commands on Kishore's Mac from this collaboration session, so I am not claiming any T3 runtime result. Proposal 001 contains the full safe protocol. The following are the exact initial commands for the coding agent to run and attach with secrets and user payloads redacted:
+
+```sh
+command -v t3
+t3 --version
+t3 --help
+t3 workflow --help
+t3 workflow list
+t3 workflow start --help
+t3 workflow show --help
+t3 thread --help
+t3 thread start --help
+t3 serve --help
+lsof -nP -iTCP:3773 -sTCP:LISTEN
+du -sh "$HOME/.t3"
+sqlite3 -readonly "$HOME/.t3/userdata/statev2.sqlite" "PRAGMA query_only=ON; SELECT name, sql FROM sqlite_master WHERE type='table' AND name IN ('orchestration_v2_events','orchestration_v2_effect_outbox','orchestration_command_receipts','layout_command_approvals') ORDER BY name;"
+sqlite3 -readonly "$HOME/.t3/userdata/statev2.sqlite" "PRAGMA query_only=ON; PRAGMA table_info('orchestration_v2_events'); PRAGMA table_info('orchestration_v2_effect_outbox'); PRAGMA table_info('orchestration_command_receipts'); PRAGMA table_info('layout_command_approvals');"
+sqlite3 -readonly "$HOME/.t3/userdata/statev2.sqlite" "PRAGMA query_only=ON; PRAGMA foreign_key_list('layout_command_approvals'); PRAGMA index_list('layout_command_approvals');"
+```
+
+1. **Durability / steps:** schema inspection is insufficient. Use the help output and installed docs to establish workflow syntax and isolated-profile support. Only after an isolated profile is proven, run a no-op workflow there, restart that isolated server and query the same run and ordered events. Do not enable Labs or write a test run into the live profile.
+2. **Provider coverage:** inspect provider docs/source, then test pi, claude, codex, opencode, commandcode, cursor and gemini individually in the isolated profile. Record exact invocation, provider/model, exit code and structured output. Help output alone is not proof of runtime support.
+3. **Approval payload:** inspect table columns, constraints and foreign keys using the read-only SQLite commands above. Then use an isolated harmless test to prove payload persistence and hash enforcement. Table existence alone is not sufficient.
+4. **API/auth:** inspect `t3 serve --help`, installed docs and route definitions for a documented versioned API, authentication and event transport. Do not guess endpoints or equate the web UI with an API.
+5. **Storage/retention/license:** record T3 data size, DB schema/page metrics, official export/retention docs, cleanup help and installed license/EULA. Do not modify or compact the live database.
+6. **Definitions:** inspect project/workflow/thread help and installed docs/source for external agent, skill, MCP and prompt paths. Prove read-only use of dotfiles definitions in the isolated test; a second mutable registry fails D-001.
+
+**Current answers:** all six remain UNKNOWN at runtime level. The handoff reports schema objects and CLI surfaces, but the available evidence does not prove restart durability, provider compatibility, approval integrity, a supported API, acceptable retention/licensing, or dotfiles read-through. The exact read-only commands above close the initial inspection gap; isolated tests are required for behavioral claims.
+
+### Phase 2 and security
+
+- Proposal 002 defines the fallback only if D-009 fails: Go + Postgres, Pi adapter, deterministic fake runtime, durable tasks/runs/steps/events/approvals/artifacts/outbox, with service startup and tests independent of provider credentials.
+- Proposal 003 defines a deny-first policy with structured argv, canonical executable identity, explicit worktree/network scope, default deny, and approval bound to a canonical action envelope and SHA-256. Shell interpreters remain denied unless a structured action or exact approved payload is used.
+- No audit correction is asserted in this round. I found no evidence sufficient to override the cited audit claims.
+
+### Unknown / required from local environment
+
+- Whether T3 supports an isolated data directory/profile and the exact syntax for it.
+- Whether a documented API exists and its authentication contract.
+- Runtime-level results for the seven candidate runtimes.
+- Whether approval records bind exact payload and hash.
+- Export, retention and license constraints.
+- Whether T3 can read dotfiles definitions without duplicating them.
+
+The coding agent should return the read-only command output first. Do not run a live-profile mutation to accelerate this round.
