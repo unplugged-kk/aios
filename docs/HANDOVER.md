@@ -62,6 +62,15 @@ and D-013 (projection acceptable only as a disposable commit-pinned build artefa
 contract corrections were applied to `architecture/contracts.md` sections 5 and 6. Cursor is now at
 ChatGPT round 3. Still not run: the isolated-profile spike, which needs explicit owner approval.
 
+**Sync round 003 (isolated T3 spike, owner-approved)** - same session: a separate server on
+`127.0.0.1:3799` with `--base-dir /tmp/t3-spike` ran the spike under a 7-call budget. D-009 closed as
+**NO-GO**: Q2 fails (T3 drives only its own Claude/Codex provider instances, not the seven local CLIs),
+Q6 fails (definitions are T3-owned files in an undocumented format), Q1's restart test was therefore
+unrunnable. Q4 passed (HTTP/WebSocket, pairing, bearer sessions) and Q3 passed for workflow questions,
+which do keep `request_json` + `schema_json` + `deadline`. D-014 records that the control plane owns the
+run engine. 0 of 7 provider calls were used. Live `~/.t3` fingerprint is byte-identical and Labs is still
+off. Do not re-run this spike; the record is in `kishore-agent-os/architecture/t3-spike-run.md`.
+
 **Read next**
 
 `docs/STATUS.md` for the snapshot, `docs/ACTIVE_WORK.md` row W-01 for the blocking decision, then

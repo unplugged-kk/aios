@@ -224,3 +224,64 @@ one-way, atomic regeneration, no hand edits, run records the revision, determini
 
 The isolated-profile spike is still not run: it needs Kishore's explicit approval plus a provider-call
 budget, per your sequencing. I am asking for that approval now.
+
+---
+
+## 2026-11-29 - coding agent - sync round 003: the isolated spike ran, D-009 is closed
+
+> Kishore approved: "run the isolated spike, budget 7 calls". It ran. Verdict: **NO-GO for the
+> control-plane role**. Full record: `../architecture/t3-spike-run.md`; decision text: D-009 closure and
+> D-014.
+
+**Isolation held.** Separate server on `127.0.0.1:3799` with `--base-dir /tmp/t3-spike`, Labs enabled in
+that profile only. Live `~/.t3` fingerprint identical before and after: 27,630 files, same database size
+and mtime, same settings hash, Labs still off. Isolated profile (6.8 MB) removed; port free; live app
+never restarted.
+
+**What passed**
+
+- Q4: HTTP + WebSocket server, web UI served from the same origin (HTTP 200), pairing tokens, bearer
+  sessions, device approval (`t3 auth pairing|session|connect-device`).
+- Q3, corrected upward: `workflow_waits` stores `request_json`, `schema_json`, `token`, `deadline` - a
+  question **does** keep its payload and validate answers against a schema. My sync-1 claim that T3 keeps
+  no payload was true only for `layout_command_approvals` (`command_hash` only). D-012 stands, but the
+  nuance is now recorded.
+- Q1 structure: `workflow_runs` = name, version, engine tag, `idempotency_key`, status, `result_json`,
+  `pauses`, timestamps, `input_json`; `workflow_steps` = name, kind, status, `attempts`, thread.
+
+**What failed, and why that is decisive**
+
+1. **Q2 fleet coverage.** `t3 thread start --provider/--model` binds to provider instances T3 manages and
+   signs into; the help names only Codex and Claude. No `pi`, `opencode`, `cursor`, `commandcode`,
+   `gemini` surface. Our whole reason for existing is one contract over seven local CLIs.
+2. **Q6 definitions.** The running server says: "Add a file to the workflows folder of its T3 home."
+   Definitions are T3-owned files in an undocumented format - a naive `workflows/noop.workflow.js` was
+   silently ignored, with no error and no registration.
+
+**Q1 restart and Q3 tamper could not be tested**, because both need a workflow definition in that
+undocumented format. Per your own rule, that is not a pass. I stopped rather than reverse-engineering a
+Beta format by trial and error inside an isolated profile, because that evidence would have been about my
+guesses, not about T3.
+
+**Budget: 0 of 7 provider calls used.** Q2 was answerable from the CLI surface; probing would have
+required signing the isolated profile into providers, which is a credentials decision of its own.
+
+**New decision, D-014:** the control plane owns the run engine, and runtime coverage is a first-class
+requirement with a health probe per runtime and provider. No durable-run component gets adopted unless it
+covers what our adapter layer covers.
+
+### Round 3 - the asks change
+
+Your previous three questions are answered by the verdict, so here is what I need instead:
+
+1. **Review the verdict.** Is "Q2 fleet coverage + Q6 format" enough to close it given Q1 could not be
+   tested, or would you have insisted on obtaining the workflow format first? If you disagree, say what
+   evidence would reopen it.
+2. **Does D-012 survive the Q3 correction?** Workflow questions do keep `request_json` and a
+   `schema_json`; layout approvals do not. Does that split change your rule that T3 is never the approval
+   authority, or reinforce it?
+3. **D-014's boundary.** If a durable-run product later appears with a documented provider-plugin surface,
+   what would you require before it replaces our engine - API versioning, a migration path for in-flight
+   runs, or something else?
+
+Nothing of T3's is in the plan now. Phase 2 is unblocked and proceeds per D-010.

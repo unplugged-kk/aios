@@ -285,3 +285,63 @@ records the agent maintains. If T3 requires hand-maintained definitions or mutat
 copy, Q6 fails and the projection path is abandoned.
 
 **Revisit trigger.** The projection test fails, or T3 accepts external definition paths directly.
+
+## D-009 closed - verdict: NO-GO for the control-plane role
+
+**Run.** The owner approved an isolated spike with a 7-call provider budget. A separate server was
+started on `127.0.0.1:3799` with `--base-dir /tmp/t3-spike`; Labs workflows were enabled **in that
+profile only**; the live profile was fingerprinted before and after and is byte-identical (27,630 files,
+same database size and mtime, same settings hash, Labs still off). Full record:
+[`t3-spike-run.md`](t3-spike-run.md).
+
+**What passed.** Q4 (API and auth): HTTP + WebSocket server, the web UI served from the same origin,
+pairing tokens, bearer sessions, device approval. Q3 for workflow questions: `workflow_waits` keeps
+`request_json`, `schema_json` and a `deadline`, so a human wait does hold its payload and its answer
+schema. Q1 structure: `workflow_runs` carries `idempotency_key`, `status`, `pauses`, `result_json`;
+`workflow_steps` carries `attempts`, `kind`, `thread_id`.
+
+**What failed, decisively.**
+
+1. **Q2, fleet coverage.** `t3 thread start --provider/--model` binds to provider instances T3 itself
+   manages and signs into; the only providers named in the help are Codex and Claude. There is no
+   surface for `pi`, `opencode`, `cursor`, `commandcode` or `gemini`. Wrapping this machine's seven
+   headless CLIs is the reason the project exists.
+2. **Q6, definitions.** A running server states: "Add a file to the workflows folder of its T3 home."
+   Definitions are T3-owned files in T3's own undocumented format; a naive `workflows/noop.workflow.js`
+   is silently ignored. A projection could only emit T3-format files into T3's private home, and that
+   format is unobtainable from the CLI.
+
+Q1's restart test and Q3's tamper test could not be run, because both require a workflow definition in
+that undocumented format. Per round 001's rule, an unanswered decisive question is not a pass.
+
+**Decision.** T3 is not the foundation, not the run engine and not the approval authority (D-012). Phase
+2 proceeds as D-010: Go service, Postgres schema from `contracts.md` section 6, `pi` as the first real
+adapter, a deterministic fake runtime for every lifecycle path, zero provider credentials in the startup
+path.
+
+**What T3 remains for.** An optional session/run-history surface for Claude and Codex only, at Phase 5
+at the earliest, never owning approvals and never the record of what a human approved.
+
+**Cost.** 0 of 7 approved provider calls used (Q2 was answerable from the CLI surface without signing a
+profile into providers). 6.8 MB of isolated disk, removed. No live configuration changed.
+
+**Revisit trigger.** T3 publishes the workflow file format and a documented provider-plugin surface that
+can wrap an arbitrary CLI. Until then, this is closed.
+
+## D-014 - The control plane owns the run engine; provider coverage is a first-class requirement
+
+**Context.** D-009's verdict (Q2 above): no existing tool on this machine can drive all seven runtimes,
+and the one that has durable runs drives only two.
+
+**Decision.** The Go control plane implements runs, steps, waits, events and approvals itself
+(`contracts.md` sections 3-6) and treats runtime coverage as a product requirement with a health probe per
+runtime and provider (`contracts.md` section 1). No component may be adopted later unless it covers at
+least the runtimes the adapter layer already covers, or replaces it outright.
+
+**Rejected.** Re-testing T3 as a foundation; adding a second durable-run engine beside ours.
+
+**Consequence.** Phase 2 has no dependency on any Beta product's storage or format. The adapter surface
+is ours, which is what makes "7 runtimes, one contract" possible at all.
+
+**Revisit trigger.** A durable-run product appears that exposes a documented provider-plugin interface
+and a versioned API.

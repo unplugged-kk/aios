@@ -6,8 +6,8 @@ git was read and the product was not. Snapshot facts live in `STATUS.md`.
 | id | workstream | status | owner | next action |
 |---|---|---|---|---|
 | DOC-01 | documentation bundle + collaboration channel | done, pushed | coding agent | keep current each session; advance `collab/chatgpt` on every sync |
-| W-01 | T3 Code spike (D-009) - build vs integrate | **open - read-only evidence in, isolated run needs owner approval** | coding agent | request approval for the isolated `--base-dir /tmp/t3-spike` run; ChatGPT answers the payload-gap and Q6 questions in round 2 |
-| W-02 | Phase 2 first slice | **decided (D-010), blocked by W-01** | coding agent | after W-01's verdict: implement D-010 as written |
+| W-01 | T3 Code spike (D-009) - build vs integrate | **closed: NO-GO** | coding agent | none - verdict recorded; T3 remains an optional Claude/Codex-only history surface at Phase 5 |
+| W-02 | Phase 2 first slice | **decided (D-010), unblocked** | coding agent | start the Go service: schema from `contracts.md` section 6, `pi` adapter, fake runtime, SSE, approvals |
 | W-04 | approval policy language | **decided (D-011, tightened by D-012)**; transcription done in `contracts.md` section 5 | both | write the policy document + rule-table tests when Phase 2 code starts |
 | W-05 | event vocabulary | open | both | propose the closed event list and payload fields for UI, SSE replay, outbox |
 | W-07 | security controls S-01, S-02 | open, high; D-011/D-012 give the design answer | both | implement deny-by-default policy + fail-closed executor gate; S-01 (repo-wide trust) still unaddressed |
@@ -32,9 +32,13 @@ listening on `127.0.0.1:3773`; workflows off behind a Labs flag. Decision so far
 `kishore-agent-os/architecture/t3-spike-evidence.md` - isolation via `--base-dir` works, events carry a
 per-run sequence, approvals are `command_hash`-bound with no payload column, `t3 serve` is an
 HTTP/WebSocket server with pairing auth, no published API contract, 999 MB SQLite store, definition
-loading unproven. Round 2 answered the payload-gap and projection questions (D-012, D-013) and found four contract gaps,
-all now fixed. Next action: owner approval for one isolated-profile run that closes Q1, Q2, Q3, Q6.
-Verified 2026-11-29 (read-only commands only; no workflow started, nothing toggled).
+loading unproven. Closed 2026-11-29 by the owner-approved isolated spike (`kishore-agent-os/architecture/t3-spike-run.md`):
+Q4 passed (HTTP/WS, pairing, sessions), Q3 passed for workflow questions (`request_json` +
+`schema_json` + `deadline`) but layout approvals stay hash-only, Q2 failed (only T3-managed
+Claude/Codex provider instances, no surface for the seven local CLIs), Q6 failed (definitions are
+T3-owned files in an undocumented format), and Q1's restart test was therefore not runnable. Verdict:
+NO-GO; D-014 records that the control plane owns the run engine. Isolation verified: live `~/.t3`
+fingerprint identical, Labs still off, 0 of 7 provider calls used.
 
 ## W-02 - Phase 2 first slice
 
