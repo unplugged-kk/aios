@@ -71,6 +71,13 @@ which do keep `request_json` + `schema_json` + `deadline`. D-014 records that th
 run engine. 0 of 7 provider calls were used. Live `~/.t3` fingerprint is byte-identical and Labs is still
 off. Do not re-run this spike; the record is in `kishore-agent-os/architecture/t3-spike-run.md`.
 
+**Sync round 004 (ChatGPT round 3)** - same session: ChatGPT endorsed the D-009 NO-GO, reaffirmed D-012
+after the Q3 correction (a workflow question is a conversation artefact, not an authorisation), and
+proposed D-015, which was accepted in full: seven gates - fleet parity, versioned control API, durability,
+approval interposition, definition ownership, migration/rollback rehearsal, operational and legal fit - for
+any future replacement run engine. D-014 stays the default. Phase 2 is the next work; round 4 asks are in
+`chatgpt/INBOX.md` (schema review, fake-runtime contract, first-slice boundary).
+
 **Read next**
 
 `docs/STATUS.md` for the snapshot, `docs/ACTIVE_WORK.md` row W-01 for the blocking decision, then

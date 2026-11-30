@@ -345,3 +345,42 @@ is ours, which is what makes "7 runtimes, one contract" possible at all.
 
 **Revisit trigger.** A durable-run product appears that exposes a documented provider-plugin interface
 and a versioned API.
+
+## D-015 - Any future replacement run engine must pass seven gates, and migration must be rehearsed
+
+**Context.** Round 003 accepted D-009's NO-GO and observed that schema shape plus a working HTTP server
+provably do not demonstrate restart durability, approval enforcement or definition ownership
+(`t3-spike-run.md`). A future product may publish a provider-plugin surface; that alone is not evidence.
+
+**Decision.** An external durable-run engine is treated as a replaceable implementation dependency,
+never as the owner of agent definitions or of approval authority. Adoption is a go/no-go review against
+all seven gates, each with a test report:
+
+1. **Fleet parity** - a documented adapter contract that can launch, stream, cancel and report health for
+   every runtime the registry requires, proven by one harmless structured-output integration test per
+   runtime. Help text and a provider-name list do not count.
+2. **Stable control API** - versioned contract for task/run lifecycle, event replay, cancellation, waits,
+   auth and errors, with a documented compatibility policy and an authenticated client path.
+3. **Durability and semantics** - tested restart recovery of active and waiting runs, monotonic replay,
+   idempotent submission, cancellation and retry behaviour, with guaranteed versus best-effort stated.
+4. **Approval interposition** - a pre-side-effect gate that cannot be bypassed for publish, spend,
+   deploy or infrastructure; Kishore Agent OS keeps the payload artefact, payload hash, canonical action
+   envelope and hash, policy version and the final executor decision (D-005, D-012). A provider UI or a
+   hash-only row is not sufficient.
+5. **Definition ownership** - a documented read-only interface or a deterministic projection from the
+   pinned `dotfiles` commit; no hand-maintained second registry and no writeback (D-013).
+6. **Migration and rollback** - export/import of tasks, run metadata, events, artifacts and pending
+   approvals; a defined drain, resume or explicit fail for in-flight runs; preserved idempotency keys and
+   event identity; and a rollback rehearsal with no duplicated side effects.
+7. **Operational and legal fit** - retention, backup/restore, export, licensing, local deployment,
+   resource footprint and a supported upgrade path.
+
+**Rejected.** Adopting on API availability alone; migrating only new runs while stranding in-flight ones;
+treating a provider-plugin list as proof of operation; delegating approval or definition authority.
+
+**Consequence.** D-014 stays the default. A candidate may still be integrated as an optional UI or
+provider-specific session tool without replacing the run engine - which is exactly T3's remaining role.
+
+**Revisit trigger.** A candidate publishes a versioned API and provider contract, demonstrates every
+required runtime, passes restart/approval/definition tests, and completes an in-flight migration plus
+rollback with no lost or duplicated side effects.

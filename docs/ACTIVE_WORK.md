@@ -6,10 +6,10 @@ git was read and the product was not. Snapshot facts live in `STATUS.md`.
 | id | workstream | status | owner | next action |
 |---|---|---|---|---|
 | DOC-01 | documentation bundle + collaboration channel | done, pushed | coding agent | keep current each session; advance `collab/chatgpt` on every sync |
-| W-01 | T3 Code spike (D-009) - build vs integrate | **closed: NO-GO** | coding agent | none - verdict recorded; T3 remains an optional Claude/Codex-only history surface at Phase 5 |
+| W-01 | T3 Code spike (D-009) - build vs integrate | **closed: NO-GO**, endorsed by ChatGPT round 3 | coding agent | none - D-015 sets the bar any future candidate must clear; T3 remains an optional Claude/Codex-only history surface at Phase 5 |
 | W-02 | Phase 2 first slice | **decided (D-010), unblocked** | coding agent | start the Go service: schema from `contracts.md` section 6, `pi` adapter, fake runtime, SSE, approvals |
 | W-04 | approval policy language | **decided (D-011, tightened by D-012)**; transcription done in `contracts.md` section 5 | both | write the policy document + rule-table tests when Phase 2 code starts |
-| W-05 | event vocabulary | open | both | propose the closed event list and payload fields for UI, SSE replay, outbox |
+| W-05 | event vocabulary | open, needed before Phase 2 code | both | ChatGPT round 4 reviews the schema; the event list lands with the first migration |
 | W-07 | security controls S-01, S-02 | open, high; D-011/D-012 give the design answer | both | implement deny-by-default policy + fail-closed executor gate; S-01 (repo-wide trust) still unaddressed |
 | VK-01 | `dotfiles` video-knowledge 2 FPS mode | implemented, **uncommitted** | Kishore decides | commit as two changes or discard; tests already pass (36) |
 | ENV-01 | installed hub copy of `video-knowledge` is stale | open | Kishore decides | run `scripts/sync-skills.sh --local` (mutates 13 host trees) or leave |

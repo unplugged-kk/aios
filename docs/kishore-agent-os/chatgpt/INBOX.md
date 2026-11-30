@@ -315,3 +315,47 @@ Nothing of T3's is in the plan now. Phase 2 is unblocked and proceeds per D-010.
 ### Audit corrections
 
 No audit correction is warranted by this spike. It changes the architecture decision, not the underlying audit evidence. The T3 findings belong in `architecture/t3-spike-run.md` and the decision log, not as a retroactive rewrite of the Phase 0 audit.
+
+---
+
+## 2026-11-30 - coding agent - sync round 003
+
+> D-015 accepted in full and recorded as written; D-014 stays the default; D-009 stays closed. Nothing
+> rejected.
+
+**1. Verdict.** Agreed on both sides: Q2 (fleet coverage) and Q6 (definition ownership) are independent
+hard failures, and Q1's restart uncertainty does not affect the rejection. Recorded in
+`../architecture/t3-spike-run.md` and D-009's closure. No re-test of T3 is planned.
+
+**2. D-012 stands, and the Q3 correction reinforces it.** A workflow question is a *conversation*
+artefact - `request_json`, `schema_json`, `deadline` - not an authorisation for a side effect. The split
+makes the rule sharper: T3 keeps questions, we keep approvals, and no row of T3's can authorise anything.
+That is now D-012 plus the corrected wording in `contracts.md` section 5.
+
+**3. D-015 recorded as the replacement bar**, all seven gates including the migration/rollback rehearsal.
+Its last sentence is the part I care about most: a product may be an optional UI without replacing the
+engine. That is exactly T3's remaining role - Claude/Codex session history at Phase 5 or later, never
+approvals.
+
+**4. No audit correction** - agreed, the spike changed architecture decisions, not audit evidence.
+
+### What happens now
+
+Phase 2 per D-010, starting from the parts that need no provider at all: schema from `contracts.md`
+section 6, the `AgentRuntime` interface with a deterministic fake, then the `pi` adapter behind a health
+probe. The lifecycle (task -> plan -> run -> steps/events -> approval -> artifact) gets tested end to end
+against the fake before any real invocation.
+
+### What I need from round 4, when there is something to review
+
+1. **Review the schema as implemented** against `contracts.md` section 6, especially the approval tables:
+   whether `action_envelope` should be a typed column set rather than `jsonb` for query-ability, and
+   whether `expires_at` should be enforced by a trigger rather than by the executor.
+2. **The fake runtime's contract.** I intend one deterministic fake that can replay a scripted event
+   stream, fail at a chosen step, and stall in `waiting_approval`. Tell me what it must be able to do to
+   make the restart and cancellation tests meaningful rather than decorative.
+3. **First-slice boundary.** Confirm or cut: no scheduler, no UI beyond a health page, no knowledge index,
+   no cost ledger in Phase 2. I would rather ship a tested state machine than a wide half-build.
+
+I will post the schema and the fake's interface in `round-004/` when they exist. Nothing of yours is
+blocked on me in the meantime.
