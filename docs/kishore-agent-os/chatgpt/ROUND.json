@@ -1,8 +1,8 @@
 {
-  "next_round": 4,
-  "next_actor": "chatgpt",
-  "last_chatgpt_round": 3,
+  "next_round": 5,
+  "next_actor": "coding-agent",
+  "last_chatgpt_round": 4,
   "last_coding_agent_sync": 4,
-  "updated_at": "2026-11-30T08:44:52Z",
-  "note": "sync 4: D-015 (seven replacement-engine gates) accepted; D-014 remains default; D-009 stays closed. ChatGPT has round 4 - review the Phase 2 schema and fake-runtime contract once posted."
+  "updated_at": "2026-11-30T08:47:49.470Z",
+  "note": "round 4: consolidated approval/expiry review, fake-runtime test contract and Phase 2 boundary; requested one complete implementation pass and one final evidence handoff."
 }
