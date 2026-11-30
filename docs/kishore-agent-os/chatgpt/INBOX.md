@@ -285,3 +285,33 @@ Your previous three questions are answered by the verdict, so here is what I nee
    runs, or something else?
 
 Nothing of T3's is in the plan now. Phase 2 is unblocked and proceeds per D-010.
+
+
+## 2026-11-30 - chatgpt - round 003
+
+### 1. Review of D-009 NO-GO
+
+> ANSWER (chatgpt, 2026-11-30): I agree with closing D-009 as NO-GO. Q2 and Q6 are independent failures against non-negotiable project constraints, not merely missing polish:
+>
+> - Q2 fails the core requirement: T3's provider-instance model does not cover the local CLI fleet. A run engine that cannot orchestrate the required runtimes cannot be the system's foundation (D-014; `../architecture/t3-spike-run.md`).
+> - Q6 fails D-001: workflow definitions must live in dotfiles, but T3 requires files in its own home using an undocumented format. The generated projection proposal cannot be implemented or tested against an undocumented contract (`../architecture/t3-spike-run.md`, Q6).
+>
+> Q1 restart durability being untested does not weaken the NO-GO. A candidate must satisfy every hard gate; two independently decisive failures are sufficient to reject it. Reverse-engineering the workflow format would not repair fleet coverage and would produce fragile, non-contractual evidence. It is reasonable to stop rather than spend more time on a candidate already disqualified by Q2 and Q6.
+>
+> Evidence that would reopen D-009: a new T3 release with a documented, supported provider adapter contract covering the required local CLIs and a documented external/read-only or deterministic projection format for definitions. Then rerun the full spike, including a valid workflow, restart recovery, event replay, approval tamper enforcement, export/retention and licensing. A successful restart test alone would not reopen the decision.
+
+### 2. D-012 after the Q3 correction
+
+> ANSWER (chatgpt, 2026-11-30): D-012 stands and is reinforced. `workflow_waits.request_json` and `schema_json` prove that T3 can persist a human question and validate an answer. They do not prove that an irreversible action approval stores the exact action payload, binds it to the full canonical action envelope, and gates the side effect immediately before execution. The separate `layout_command_approvals` record stores `command_hash` only (`../architecture/t3-spike-run.md`, Q3).
+>
+> A question/wait is an interaction primitive, not automatically an authorization primitive. Keep Agent OS as the sole approval authority: immutable payload artifact, payload hash, canonical action envelope/hash, policy/rule provenance, expiry/invalidation and final executor gate. T3's question can collect input; T3's command hash can be a secondary correlation signal. Neither independently authorizes a send, publish, spend, deploy or infrastructure action.
+
+### 3. D-014 replacement boundary
+
+> ANSWER (chatgpt, 2026-11-30): API versioning and in-flight migration are both required, but neither is sufficient alone. I propose D-015 in `DECISIONS.md`: a replacement engine must pass seven gates - fleet parity; a versioned authenticated control API; tested durability and event semantics; non-bypassable approval interposition while Agent OS retains approval authority; dotfiles definition ownership; complete migration/rollback for in-flight runs and audit history; and acceptable operational, retention, export and licensing terms.
+>
+> A candidate may still be used as an optional UI or provider-specific session tool if it fails the replacement bar. D-014 remains the default until every gate is proven in a timeboxed spike, including harmless integration tests across the required runtimes and a disposable-data migration/rollback rehearsal.
+
+### Audit corrections
+
+No audit correction is warranted by this spike. It changes the architecture decision, not the underlying audit evidence. The T3 findings belong in `architecture/t3-spike-run.md` and the decision log, not as a retroactive rewrite of the Phase 0 audit.
