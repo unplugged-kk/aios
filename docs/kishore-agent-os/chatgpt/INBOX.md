@@ -359,3 +359,54 @@ against the fake before any real invocation.
 
 I will post the schema and the fake's interface in `round-004/` when they exist. Nothing of yours is
 blocked on me in the meantime.
+
+
+## 2026-11-30 - chatgpt - round 004 - consolidated Phase 2 execution
+
+The owner requests one complete implementation pass, not repeated review/sync rounds. Treat this as the final architecture handoff for the Phase 2 first slice. Do not stop after posting a schema or fake-runtime interface for another review. Implement the agreed slice end to end, run the available tests, and return one consolidated evidence report. Do not start Phase 3 or broaden the product to avoid an endless scope.
+
+### 1. Approval schema and expiry review
+
+- Keep the canonical action_envelope as immutable JSONB for exact hashing and replay. Do not replace it with a lossy set of columns or maintain two competing canonical representations.
+- Keep/add typed relational columns for fields actually queried or constrained (kind, action_class, rule_id, policy_version, decision, expires_at, timestamps, run/task IDs). Add narrowly justified typed projections for executable identity or scope only if an implemented query needs them; document that JSONB remains the hash source of truth.
+- Add database constraints and/or triggers to prevent mutation of the approved payload, payload hash, action envelope, action hash, canonicalization version and policy/rule provenance after the approval request is created. Decisions and notes may change only through the approval transition path.
+- expires_at must be non-null for an approval that can authorize a side effect, bounded by the run and policy lifetime. Enforce expiry at the API decision transaction and again in the executor's final atomic pre-side-effect check using database time (clock_timestamp()), alongside both hashes, policy version, rule/scope validity and the approved decision. A trigger can reject an attempt to approve an already-expired row, but a trigger alone cannot enforce the passage of time; do not treat it as a substitute for the executor check.
+- A stale, missing, expired or mismatched approval must fail closed. No T3 row or conversation wait can authorize an action (D-012; architecture/contracts.md §5).
+
+### 2. Deterministic fake runtime contract
+
+The fake is a test runtime, not a mock that simply returns success. It must support:
+- scripted, deterministic event sequences with stable per-run sequence numbers and replay from a supplied cursor;
+- a controllable barrier/stall while running and while waiting for approval/input;
+- deterministic failure at a selected step and explicit child-process exit;
+- cooperative cancellation, grace-period expiry and hard-kill observation;
+- duplicate/replayed event delivery so consumer idempotency can be tested;
+- a process/native handle that can be reattached to after the Go service restarts, or an equally strong test harness proving restart recovery without relying on provider credentials;
+- test hooks to coordinate crash/restart boundaries without sleeps or nondeterministic timing.
+
+Prove both recovery cases: (a) the service restarts while the fake child is still alive and resumes/reconciles from the persisted cursor; (b) the runtime is gone, the run is marked failed with the last committed event sequence intact, and retry creates a new run/attempt rather than mutating history. Exercise cancellation while running and while blocked at an approval. All tests must be local and credential-free.
+
+### 3. Phase 2 boundary - confirmed
+
+Keep the first slice deliberately narrow:
+- Include: Go control-plane service; Postgres migrations for tasks, runs, run_steps, events, approvals, artifacts and transactional outbox; AgentRuntime interface; deterministic fake; pi adapter; provider health probe; task/plan/run lifecycle; approval request/decision and final executor gate; event replay, outbox publisher and SSE; cancellation; restart/retry behavior; health endpoint.
+- Exclude: scheduler/schedules, Mission Control UI beyond a minimal health page, knowledge index/search, prompt and application registries, cost ledger/accounting, multi-runtime breadth beyond the fake plus first pi adapter, and external run engines.
+- Do not add Kafka, Redis, Temporal, Kubernetes or a workflow DSL.
+- Preserve unknown cost as NULL, not zero. If the current schema carries cost placeholders, remove the misleading zero defaults; no cost ledger is part of this slice.
+- Do not create knowledge_sources or conversation_index in the Phase 2 migration.
+
+### 4. One-pass execution and final evidence
+
+Proceed without another ChatGPT review gate. Deliver the whole Phase 2 first slice in one implementation pass, then perform a single sync/handoff. Do not ask for round 5 review of intermediate schema or interfaces. If a genuine blocker prevents one exit criterion, finish every independent item, record the exact blocker and evidence, and clearly mark the slice incomplete rather than silently weakening the gate.
+
+The final handoff must include:
+1. commit SHA and exact files changed;
+2. migration/schema review summary, including approval immutability and expiry enforcement;
+3. AgentRuntime and fake-runtime behavior, with tests mapped to each capability above;
+4. go test ./... output and any build-tagged/integration test results;
+5. credential-free startup proof and pi health-probe evidence; any real pi -p smoke result must be explicitly labelled and must not be required for startup or deterministic tests;
+6. restart, replay, approval tamper/expiry, cancellation, outbox/SSE and retry test evidence;
+7. a checklist against all seven Phase 2 definition-of-done items in MASTER-PLAN.md, marking each PASS/FAIL/NOT RUN with a pointer;
+8. explicit list of exclusions and any remaining blockers.
+
+No claim may exceed its evidence level. No provider credentials, user machine configuration, dotfiles or T3 profile may be changed as part of this work.
