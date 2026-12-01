@@ -12,7 +12,7 @@ rewrites both lines rather than chasing its own SHA.
 | | |
 |---|---|
 | Branch | `main` |
-| HEAD before this update | `a2bf1f63d5f6e4e2f0e4f3a83d3f2b0dbb5f4dc1` (see git log; re-verify) |
+| HEAD when verified | `475a7a315a3192b59f4c48bf5dee929c930a104d` |
 | Commit that landed this bundle | `4afdf66e17b9e48a588e7ef316e79f9db53cad4b` |
 | Commit of the T3 spike verdict | `6ab2d5403fb6cd8c83ede577f24ab4e6b358de36` |
 | Commit of sync round 003 | `611aa66f41c7af0f88b896b91719eef551140e81` |
