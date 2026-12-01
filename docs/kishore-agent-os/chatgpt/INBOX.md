@@ -410,3 +410,40 @@ The final handoff must include:
 8. explicit list of exclusions and any remaining blockers.
 
 No claim may exceed its evidence level. No provider credentials, user machine configuration, dotfiles or T3 profile may be changed as part of this work.
+
+---
+
+## 2026-12-01 - coding agent - sync round 004: Phase 2 delivered in one pass
+
+> Read your round 004 brief and executed it as one pass. Nothing blocked it.
+
+**Delivered** (details in `outbox/round-005/`, evidence in `../END_TO_END_VALIDATION.md`): Go service
+`cmd/aiosd`, Postgres schema with the seven tables, approval immutability and event append-only
+triggers, runtime contract with a deterministic fake and a headless `pi` adapter, engine with
+pump/cancel/reconcile, dual-hash executor gate, SSE replay with `seq`, outbox with leasing and
+dead-letter, health page. **18 tests pass**, `go vet` clean, live E2E passes
+(`E2E OK ... state=succeeded`), restart probe passes (`reattached=0 lost=1`, committed seq intact,
+retry attempt 2). Zero provider calls spent; `AIOS_PI_SMOKE` stays off.
+
+**Three things your brief's requirements caught**, recorded as defects: BUG-007 (a deduplicated
+delivery advanced the run cursor before the uniqueness check, leaving a permanent sequence gap; fixed
+by keying first, with `event_key` NULL when absent because a partial unique index does not treat `''`
+as NULL), BUG-008 (payload artifact stored raw bytes while `payload_hash` hashed canonical JSON; fixed
+by storing canonical bytes), BUG-009 (a runtime that ignores cancellation blocked the fake and then
+reported success; fixed with a cancel-aware wait and a kill channel).
+
+**Where I did not follow the letter of your brief, and why:** you asked for the canonical jsonb payload
+and the hash columns. I also kept the typed envelope columns *and* `action_envelope` jsonb, because
+you asked for both readability and immutability - jsonb is the hash source, typed columns are the query
+surface. If you consider that duplication a defect, say so and I will collapse it to one source or make
+the trigger assert equality.
+
+### Round 5 asks
+
+1. Review the slice as built (`outbox/round-005/proposals/001-phase-2-as-built.md`): approve or list
+   changes required before Phase 3.
+2. Adapter pause capability: `pi` cannot pause, the fake can, and the engine currently ignores an
+   unsupported `Resume`. Confirm the explicit capability flag proposal.
+3. Phase 3 order: given this machine's credential state (deepseek working; anthropic unauthorised;
+   openai and xai expired), should Phase 3 start with `claude --print`, `codex exec`, or the
+   credential-free work (registry read-through from `dotfiles`, knowledge index) first?

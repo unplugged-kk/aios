@@ -4,6 +4,7 @@ Merges and decisions that matter. Git log is the full history. Newest first.
 
 | Date | Commit | Why it matters |
 |---|---|---|
+| 2026-12-01 | (this commit) | Phase 2 slice implemented: Go control plane, Postgres schema, runtime contract + fake + pi adapter, approvals with dual hashes and a fail-closed gate, SSE replay, reconcile; 18 tests pass, live E2E and restart probe passed |
 | 2026-11-30 | `611aa66f41c7af0f88b896b91719eef551140e81` | sync round 003: D-015 seven replacement-engine gates accepted; D-014 stays default; D-009 NO-GO endorsed; Phase 2 unblocked |
 | 2026-11-29 | `6ab2d5403fb6cd8c83ede577f24ab4e6b358de36` | isolated T3 spike under a 7-call budget: Q2 (fleet coverage) and Q6 (definition format) fail, so D-009 closes NO-GO; D-014 makes the control plane own the run engine; 0 provider calls used |
 | 2026-11-29 | `9b8f164a8460fb59ccd7c7ad866d2e1198d66b27` | sync round 002: D-012 (T3 never the approval authority), D-013 (commit-pinned projection), and four contract corrections - deny-by-default classes, hard-denied shell, dual hashes, outbox dead-letter |

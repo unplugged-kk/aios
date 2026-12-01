@@ -72,3 +72,34 @@ Open and recently closed. A defect closes only with the command or evidence that
 - **Impact:** graft, codegraph, claude-mem and headroom are unreachable from `pi`.
 - **Would close it:** wiring the 5 servers from `dotfiles/mcp/servers.json` into pi's config and
   showing one successful `tools/list`. Not checked.
+
+## BUG-007 - duplicate event consumed a sequence number (closed)
+
+- **Where:** `internal/store/store.go` `AppendEvent`.
+- **Symptom:** a replayed runtime event advanced `runs.cursor_seq` before the uniqueness check, so a
+  deduplicated delivery left a permanent gap in `events.seq`.
+- **Cause:** cursor advance happened before the producer-key lookup.
+- **Fix:** look up `(run_id, event_key)` first and return the stored event without touching the
+  cursor; `event_key` is inserted as NULL when absent (`nullif($5,'')`) because a partial unique index
+  does not treat `''` as NULL.
+- **Evidence:** `TestDuplicateDeliveryIsIdempotent` and `TestRestartReattachContinuesFromCursor` both
+  assert no gaps; 18/18 tests pass.
+
+## BUG-008 - approval payload artifact digest never matched the stored hash (closed)
+
+- **Where:** `internal/engine/engine.go` `RequestApproval`.
+- **Symptom:** `payload digest mismatch` error on every approval.
+- **Cause:** the artifact stored raw request bytes while `payload_hash` hashes canonical JSON.
+- **Fix:** store the canonical bytes in the artifact, so digest == `payload_hash` by construction, and
+  keep `Authorize` re-deriving from the executed payload.
+- **Evidence:** `TestApprovalApproveResumeAndAuthorize` and the live E2E both pass.
+
+## BUG-009 - runtime that ignored cancellation blocked the fake forever (closed)
+
+- **Where:** `internal/runtime/fake/fake.go`.
+- **Symptom:** cancel tests hung until the grace kill, then reported success instead of `failed`.
+- **Cause:** the permit wait did not select on cancellation or kill, and an exhausted script
+  auto-succeeded.
+- **Fix:** the wait selects on `permits`, `cancelCh`, `doneCh` and `ctx`; with `IgnoreCancel` the fake
+  keeps running until killed; `Kill` closes `doneCh`.
+- **Evidence:** `TestCancelCooperative` and `TestCancelKillsAfterGrace` (reason `grace_elapsed`).

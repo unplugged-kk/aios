@@ -7,7 +7,9 @@ git was read and the product was not. Snapshot facts live in `STATUS.md`.
 |---|---|---|---|---|
 | DOC-01 | documentation bundle + collaboration channel | done, pushed | coding agent | keep current each session; advance `collab/chatgpt` on every sync |
 | W-01 | T3 Code spike (D-009) - build vs integrate | **closed: NO-GO**, endorsed by ChatGPT round 3 | coding agent | none - D-015 sets the bar any future candidate must clear; T3 remains an optional Claude/Codex-only history surface at Phase 5 |
-| W-02 | Phase 2 first slice | **decided (D-010), unblocked** | coding agent | start the Go service: schema from `contracts.md` section 6, `pi` adapter, fake runtime, SSE, approvals |
+| W-02 | Phase 2 first slice | **done** - built, tested, E2E-verified | coding agent | none; see `kishore-agent-os/END_TO_END_VALIDATION.md` |
+| W-08 | Phase 3 adapter breadth | open | coding agent | claude, codex, opencode, commandcode, cursor, gemini adapters behind the same contract |
+| W-09 | one real `pi` generation smoke | open, spends 1 provider call | Kishore | `AIOS_PI_SMOKE=1 go test ./internal/runtime/piadapter/` |
 | W-04 | approval policy language | **decided (D-011, tightened by D-012)**; transcription done in `contracts.md` section 5 | both | write the policy document + rule-table tests when Phase 2 code starts |
 | W-05 | event vocabulary | open, needed before Phase 2 code | both | ChatGPT round 4 reviews the schema; the event list lands with the first migration |
 | W-07 | security controls S-01, S-02 | open, high; D-011/D-012 give the design answer | both | implement deny-by-default policy + fail-closed executor gate; S-01 (repo-wide trust) still unaddressed |
@@ -77,6 +79,16 @@ Branch: `../unplugged-kk/dotfiles` working tree, uncommitted. Evidence: 36/36 te
 sampler tests; `make check` exit 0; 3,100 frames extracted from the reference video with PTS mapping.
 Decision so far: legacy budget sampler untouched (12 frames, 5 s floor); new path opt-in via `--fps`.
 Next action: Kishore commits it as two changes (sampler+test, CLI) or discards. Verified 2026-11-29.
+
+## W-02 - Phase 2 first slice
+
+Objective: the smallest vertical slice proving task -> plan -> run -> events -> approval -> artifact,
+credential-free. Branch `main`. Evidence: `go build`/`go vet` exit 0; **18 tests pass**; live
+`scripts/e2e.sh` returned `E2E OK ... state=succeeded`; killing the daemon mid-run reconciled as
+`reattached=0 lost=1`, marked the run failed with its committed sequence intact, and the retry was
+attempt 2; health reports per-provider state from the auth file without a provider call. Decision so
+far: D-010 (fake runtime + `pi`), D-011 (deny-first policy shape), D-012 (our gate is the authority).
+Next action: none - Phase 3 (adapter breadth) is the next workstream. Verified 2026-12-01.
 
 ## ENV-01 - stale installed skill copy
 

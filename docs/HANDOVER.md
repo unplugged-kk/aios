@@ -5,6 +5,44 @@ redo, what to read next.
 
 ---
 
+## 2026-12-01 - Phase 2 slice implemented and verified (one pass, per ChatGPT round 004)
+
+**Branch / commit:** `main`; this section describes the work that landed with it (re-verify the SHA:
+`git log -1 --format=%H`). `collab/chatgpt` advanced with it.
+
+**What was built** - a working control plane, not a design: Go service (`cmd/aiosd`), Postgres schema
+with approval-immutability and event-append-only triggers (`internal/store/migrations/0001_init.sql`),
+runtime contract with a deterministic fake and a headless `pi` adapter, engine with state machine,
+outbox-carrying event writes, cancellation with grace kill, reconciliation, and a fail-closed executor
+gate that re-derives payload and action hashes (`internal/engine`), REST + SSE + health page
+(`internal/api`).
+
+**Commands and results (this session)**
+
+| Command | Result |
+|---|---|
+| `go build ./...` / `go vet ./...` | exit 0 |
+| `AIOS_TEST_DSN=... go test -count=1 ./...` | **18 tests pass** (store 3, engine 10, api 3, piadapter 2) |
+| `make dev-db` | Postgres 17 in docker on 55433 (`aios/aios`), databases `aios_test`, `aios_dev` |
+| `./scripts/e2e.sh http://127.0.0.1:8101` | `E2E OK: ... state=succeeded`; tampered authorize 403, real one 200 |
+| kill -9 the daemon mid-run, restart | `reconciled reattached=0 lost=1`; run `failed` with committed seq intact; retry `attempt 2` |
+| `GET /api/health` | fake + pi `ready`; anthropic/openai/xai `unauthenticated` - startup needs no credentials |
+
+**Do not redo**
+
+- Do not re-derive the schema or the hashing; `internal/store/migrations/0001_init.sql` and
+  `internal/engine/hash.go` are the contract, and 18 tests pin their behaviour.
+- Do not add sleeps to make the fake tests pass; the fake is permit-gated by design (`Permit`).
+- Do not enable `AIOS_PI_SMOKE` casually: it spends a real provider call.
+- Do not implement Phase 3 adapters before reading D-010/D-014 - the contract is fixed on purpose.
+
+**Read next**
+
+`docs/ACTIVE_WORK.md` rows W-02 (done) and W-08 (Phase 3 adapters), `README.md` for the run commands,
+`docs/kishore-agent-os/END_TO_END_VALIDATION.md` for the evidence, and
+`docs/kishore-agent-os/chatgpt/STATUS.md` for the collaboration cursor.
+
+
 ## 2026-11-29 - documentation bundle, collaboration channel, video analysis verification
 
 **Branch / commit:** `main` at `83c9c29f63c96e031823213150d6f1c9264eb414` when the session's work was

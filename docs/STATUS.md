@@ -1,6 +1,6 @@
 # STATUS - verified snapshot
 
-Last verified: 2026-11-29, by the coding agent, in this session. If another doc disagrees about where
+Last verified: 2026-12-01, by the coding agent, in this session. If another doc disagrees about where
 we are, this file wins.
 
 Convention: this file records the HEAD that was true when it was written, plus the commit that landed
@@ -12,7 +12,7 @@ rewrites both lines rather than chasing its own SHA.
 | | |
 |---|---|
 | Branch | `main` |
-| HEAD when verified | `83c9c29f63c96e031823213150d6f1c9264eb414` |
+| HEAD before this update | `a2bf1f63d5f6e4e2f0e4f3a83d3f2b0dbb5f4dc1` (see git log; re-verify) |
 | Commit that landed this bundle | `4afdf66e17b9e48a588e7ef316e79f9db53cad4b` |
 | Commit of the T3 spike verdict | `6ab2d5403fb6cd8c83ede577f24ab4e6b358de36` |
 | Commit of sync round 003 | `611aa66f41c7af0f88b896b91719eef551140e81` |
@@ -22,7 +22,8 @@ rewrites both lines rather than chasing its own SHA.
 | Working tree | clean |
 | Collaboration branch | `collab/chatgpt` at the same SHA |
 | Public | yes (`unplugged-kk/aios`) |
-| Deployed | no. Nothing is hosted, no service runs, no database exists |
+| Deployed | no. Runs locally only: `bin/aiosd` + Postgres in docker on `127.0.0.1:55433` |
+| Code | Go control-plane slice; see `README.md` |
 
 ## Product state
 
@@ -30,11 +31,11 @@ rewrites both lines rather than chasing its own SHA.
 |---|---|---|
 | 0 audit | done | `kishore-agent-os/audit/` - 12 documents, evidence-cited |
 | 1 contracts | proposal, reviewed once | `kishore-agent-os/architecture/contracts.md`, `decision-log.md` |
-| 2 control plane core | not started, gated on D-009; the slice itself is decided (D-010) | `kishore-agent-os/MASTER-PLAN.md`, `decision-log.md` |
+| 2 control plane core | **done** - Go service, Postgres schema, `pi` + fake adapters, SSE, approvals, reconcile; 18 tests pass; live E2E and restart probe passed | `cmd/aiosd`, `internal/`, `kishore-agent-os/END_TO_END_VALIDATION.md` |
 | 3-7 | not started | same |
 
-Code in this repo: documentation and analysis only. No Go service, no Next.js app, no SQL, no tests of
-its own. `docs/kishore-agent-os/IMPLEMENTATION_STATUS.md` is the detail.
+Code in this repo: a Go control-plane slice (see `README.md`). No Next.js app yet, no scheduler, no
+knowledge index, no cost ledger. `docs/kishore-agent-os/IMPLEMENTATION_STATUS.md` is the detail.
 
 ## Test counts actually run in this session
 
@@ -42,7 +43,9 @@ its own. `docs/kishore-agent-os/IMPLEMENTATION_STATUS.md` is the detail.
 |---|---|---|
 | `dotfiles` video-knowledge | `cd skills/video-knowledge/tests && python3 -m unittest discover -s . -p 'test_*.py'` | **Ran 36 tests, OK** (0.480 s) |
 | `dotfiles` repo gates | `make check` in `../unplugged-kk/dotfiles` | **exit 0**; node runner reported `tests 52`, `skipped 0`, `todo 0`; selftest all passed |
-| this repo | none exists | not checked - no test suite to run yet |
+| this repo | `AIOS_TEST_DSN=... go test -count=1 ./...` | **18 tests pass** (store 3, engine 10, api 3, piadapter 2) |
+| this repo, live E2E | `./scripts/e2e.sh http://127.0.0.1:8101` | `E2E OK ... state=succeeded` |
+| this repo, restart probe | kill -9 the daemon mid-run, restart | `reattached=0 lost=1`, run failed with last seq intact, retry at attempt 2 |
 
 Local passes only. No CI run was observed for either repo in this session.
 

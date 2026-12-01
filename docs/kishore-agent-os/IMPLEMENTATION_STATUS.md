@@ -1,43 +1,38 @@
-# IMPLEMENTATION_STATUS - what is built in this phase
+# IMPLEMENTATION_STATUS - what is built
 
-Phase: **agent-os, phases 0 and 1**. Snapshot authority: `../../STATUS.md`. Plan: `MASTER-PLAN.md`.
+Snapshot authority: `../../STATUS.md`. Plan: `MASTER-PLAN.md`. Decisions: `architecture/decision-log.md`.
 
-There is no product code. This phase produced evidence, contracts and a plan, and that is deliberate:
-`MASTER-PLAN.md` gates Phase 2 on decision D-009.
+## Phase 0 and 1 (done)
+
+Audit (12 evidence-cited documents) and contracts (adapter, agent record, state machine, events,
+approvals, schema, API slice). See `audit/` and `architecture/contracts.md`.
+
+## Phase 2 (done, per D-010 and round 004's one-pass brief)
 
 | Component | State | Artefact |
 |---|---|---|
-| Forensic audit (dimensions 1-14) | done | `audit/` - 12 documents, evidence-cited |
-| Runtime adapter contract | written, not implemented | `architecture/contracts.md` section 1 |
-| Agent registry record | written, not implemented | `architecture/contracts.md` section 2 |
-| Task and run state machine | written, not implemented | `architecture/contracts.md` section 3 |
-| Event model + outbox | written, not implemented | `architecture/contracts.md` section 4 |
-| Approval model + payload hash | written, not implemented | `architecture/contracts.md` section 5 |
-| SQL schema (async tables) | written, not applied | `architecture/contracts.md` section 6 |
-| First API slice | written, not implemented | `architecture/contracts.md` section 7 |
-| Decisions | 9 recorded, 1 open (D-009) | `architecture/decision-log.md` |
-| Memory / knowledge index | specified only | `architecture/contracts.md` section 6 (`knowledge_sources`) |
-| Application discovery registry | seeded from the video analysis | `../../knowledge-library/ai-agent-os-video/applications-discovered.md` |
-| Prompt registry | seeded, no schema | `../../knowledge-library/ai-agent-os-video/prompts-extracted.md` |
-| Mission Control UI | not designed | - |
-| Scheduler | not designed | - |
-| Deployment | not designed | - |
+| Postgres schema | applied and tested | `internal/store/migrations/0001_init.sql` - tasks, runs, run_steps, events, artifacts, approvals, outbox; approval immutability + expiry triggers; events append-only |
+| Store layer | implemented | `internal/store/store.go` - transactional event+outbox append, event-key idempotency, outbox claim/backoff/dead-letter, approval decide/expire |
+| Runtime contract | implemented | `internal/runtime/runtime.go` - Meta, Health, Launch, Stream, Cancel, Resume, Reattach, Kill |
+| Deterministic fake | implemented | `internal/runtime/fake/fake.go` - scripted steps, permit barriers, approval stall, fail-at-step, duplicate delivery, cancel-ignoring mode, crash simulation, disk state |
+| `pi` adapter | implemented | `internal/runtime/piadapter/pi.go` - headless `pi -p`, stdout line streaming, SIGTERM then SIGKILL, credential-free health from the auth file |
+| Engine | implemented | `internal/engine/engine.go` - task/run lifecycle, pump, cancel with grace kill, approvals, executor gate, reconcile, stop/wait |
+| Hashing | implemented | `internal/engine/hash.go` - canonical JSON v1, payload hash, action-envelope hash |
+| Approval model | implemented | payload artifact + payload_hash + action_envelope (jsonb) + typed columns + action_hash + policy_version + rule_id + expires_at, immutable after creation |
+| Executor gate | implemented | `Authorize` re-derives both hashes, checks decision, policy version, canonicalisation version, expiry against `clock_timestamp()`, and the stored artifact digest; fails closed |
+| Events + SSE | implemented | `GET /api/runs/{id}/events?after=` with `seq` replay, at-least-once, client dedupes on `(run_id, seq)` |
+| Outbox publisher | implemented | leasing claim, exponential backoff, `dead` after 8 attempts, surfaced in health |
+| API | implemented | tasks, plan, runs, cancel, approvals, decision, authorize, health JSON + page |
+| Health page | implemented | `GET /health`, credential-free |
+| Credential-free startup | verified | service starts and serves with `pi` providers expired; runtimes report state, none are required |
 
-## Files this phase added
+## Explicitly not built in Phase 2 (per the brief)
 
-- `audit/`: `repository-inventory.md`, `agent-inventory.md`, `runtime-inventory.md`,
-  `skill-inventory.md`, `mcp-inventory.md`, `application-inventory.md`, `memory-inventory.md`,
-  `automation-inventory.md`, `security-audit.md`, `integration-gaps.md`, `architecture-gaps.md`,
-  `video-ingestion-assessment.md`.
-- `architecture/`: `contracts.md`, `decision-log.md`.
-- `MASTER-PLAN.md`, `HANDOFF.md`, `README.md`, `CHATGPT-PROMPT.md`, `chatgpt/` (channel),
-  `IMPLEMENTATION_STATUS.md`, `END_TO_END_VALIDATION.md`.
-- Outside `docs/`: `../../knowledge-library/ai-agent-os-video/` (13 deliverables, `tools/`,
-  `inspection/`).
+Scheduler, substantial UI, knowledge tables/index, cost ledger, runtime isolation, MCP integration,
+provider probes that spend money. Each has a decision or a queue row (`../../ACTIVE_WORK.md`).
 
-## What is not done, and what would show it done
+## Not implemented at all yet
 
-- D-009 spike: not started. Would show as a go/no-go entry in `decision-log.md`.
-- Any Go service, schema, adapter, UI: not started. Would show as files plus `go test ./...`.
-- Provider-health probe against every configured provider: not built. Would show as a
-  `GET /api/health/runtimes` response with a command and stderr line per provider.
+Phases 3-7 of `MASTER-PLAN.md`: adapter breadth (claude, codex, opencode, commandcode, cursor,
+gemini), registry read-through from `dotfiles`, knowledge index, Mission Control UI, scheduler,
+per-run scoped credentials.

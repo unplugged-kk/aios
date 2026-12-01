@@ -15,3 +15,6 @@ knowledge-library/*/tools/ocr
 /graft/
 knowledge-library/*/frame-states.json
 knowledge-library/*/ocr-keyframes.json
+
+# built binary
+bin/

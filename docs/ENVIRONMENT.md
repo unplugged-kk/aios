@@ -16,11 +16,16 @@ Names only. No values, no secrets. Verified on this machine 2026-11-29.
 
 ## Variables, by name only
 
-Required by the planned control plane (none set yet):
+Required by the control plane (names only):
 
-- `AIOS_DATABASE_URL` - local Postgres DSN.
+- `AIOS_DATABASE_URL` - local Postgres DSN for `aiosd` (dev default points at `aios_dev`).
+- `AIOS_TEST_DSN` - DSN the Go tests use; each package isolates itself in its own schema.
 - `AIOS_LISTEN_ADDR` - API bind address, default `127.0.0.1:8080`.
-- `AIOS_WEB_ORIGIN` - allowed origin for the UI during development.
+- `AIOS_PI_SMOKE` - set to `1` to run the one real `pi` smoke test (spends one provider call).
+- `AIOS_WEB_ORIGIN` - reserved for the UI; unused today.
+
+Postgres for this repo runs in docker: `make dev-db` creates `aios-pg` on `127.0.0.1:55433`
+(user/password `aios`), database `aios_test` plus `aios_dev`.
 
 Read by the runtimes, never by this repo:
 
@@ -34,8 +39,9 @@ Read by the runtimes, never by this repo:
 
 | Port | Owner |
 |---|---|
-| `3773` | T3 Code app (already listening) |
-| `8080` | reserved for the planned API |
+| `55433` | this project's Postgres (docker container `aios-pg`) |
+| `3773` | T3 Code app (not part of this project; D-009 closed NO-GO) |
+| `8080` | `aiosd` default listen address |
 | `3000` | reserved for the planned Next.js UI |
 | `3230` | the reference product in the video, not present here |
 
@@ -44,5 +50,5 @@ Read by the runtimes, never by this repo:
 - `dotfiles` video-knowledge: `python3 -m unittest discover -s . -p 'test_*.py'` from
   `skills/video-knowledge/tests`. Local only, no network, no database.
 - `dotfiles` gates: `make check`. Hermetic, offline.
-- This repo: no suite yet. The first one arrives with Phase 2 (Go tests plus one real `pi -p` smoke
-  test behind a build tag).
+- This repo: `AIOS_TEST_DSN=... go test -count=1 ./...` (18 tests). Requires the docker Postgres above;
+  packages use separate schemas so they can run in parallel. `make test` wraps it.
